@@ -1,5 +1,3 @@
-# TODO Make .sh executable from both os specific and gen dir 
-
 
 # Greenman for CLI!
 
