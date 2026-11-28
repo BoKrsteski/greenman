@@ -34,9 +34,28 @@ def GmanHelp(command):
     else:
         print(YELLOW+"unknown command"+RESET)
 
-def knownlist():
-    for i,u in buzzwords.items():
-        print(f"{i} "+GREEN+"->"+BLUE+" {u}")
+def knownlist(simple,check):
+    if check:
+        dirs = [f for f in os.listdir(".") if os.path.isdir(os.path.join(".",f))]
+        print(SUBTLEGRAY+"Displaying all directories in current dir that are on the knownlist:"+RESET)
+        print("--------------------------------------------------------------------")
+        anyIn = False
+        for i in dirs:
+            if i in buzzwords.values():
+                print("-"+BLUE+"   "+i+RESET)
+                anyIn = True
+        if not anyIn:
+            print(BLUE+"    None..."+RESET)
+        print("--------------------------------------------------------------------")
+        
+    elif simple:
+        col = BLUE
+        for i in list(set(buzzwords.values())):
+            print(col+i+RESET)
+            col = BLUE if col == GREEN else GREEN
+    else:   
+        for i,u in buzzwords.items():
+            print(f"{i} "+GREEN+"->"+BLUE+f" {u}"+RESET)
 
 def smile():
     print("\033[32m"+r"""
@@ -98,6 +117,8 @@ p.add_argument("--init", action="store_true")
 p.set_defaults(func = ver)
 
 p=subparsers.add_parser("knownlist", aliases = ["kl","klist"],help="list all entries to the known list. important for 'greenman u -k'.")
+p.add_argument("-s","--simple", action="store_true",help="view a simplified version with only target dirs") # TODO add to help
+p.add_argument("-c","--check", action="store_true",help="check if current dir contains any dirs that are in the knownlist") # TODO add to help
 p.set_defaults(func = knownlist)
 
 p=subparsers.add_parser("smile",help="let greenman smile at you :)")
@@ -105,7 +126,7 @@ p.set_defaults(func = smile)
 
 args = parser.parse_args()
 
-commands = {"organize": ["path","only","onedir","keyword","name"],"o": ["path","only","onedir","keyword","name"],"help": "item","unwrap":["path","only","deep","known","onlydir"],"u":["path","only","deep","known","onlydir"],"kl":None,
+commands = {"organize": ["path","only","onedir","keyword","name"],"o": ["path","only","onedir","keyword","name"],"help": "item","unwrap":["path","only","deep","known","onlydir"],"u":["path","only","deep","known","onlydir"],"kl":["simple","check"],"knownlist":["simple","check"],
 "v": "init","ver": "init","version":"init","smile":None}
 if args.command in commands.keys():
     commandContents = commands.get(args.command)

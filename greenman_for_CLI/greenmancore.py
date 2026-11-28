@@ -27,7 +27,7 @@ buzzwords = {
 ".avif": "images",
 ".jxl": "images",
 ".psd": "images",
-".svg": "vector_images",
+".svg": "images",
 ".ico": "icons",
 ".gif": "gifs",
 
@@ -111,6 +111,9 @@ buzzwords = {
 ".vhd":"virtual_disk_images",
 ".vmdk":"virtual_disk_images",
 ".qcow2":"virtual_disk_images",
+
+".enk":"Enkripto_seeds",
+".aq": "autoqueries"
 }   
 
 def organize(path,only,OneDir,keyword,strictName):
