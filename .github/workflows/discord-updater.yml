@@ -1,16 +1,18 @@
 name: discord updater
 on:
-  release:
-    types: [published]
+  workflow_run:
+    workflows: ["Auto-Release CLI"]
+    types: [completed]
 jobs:
   check:
     runs-on: ubuntu-latest
+    if: github.event.workflow_run.conclusion == 'success'
     steps:
-      - name: Check for new release
+      - name: Send to Discord
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
         run: |
-          TAG="${{ github.event.release.tag_name }}"
+          TAG=$(curl -s -H "Accept: application/vnd.github+json" "https://api.github.com/repos/BoKrsteski/greenman/releases/latest" | jq -r .tag_name)
           COMMIT_MSG=$(curl -s -H "Accept: application/vnd.github+json" "https://api.github.com/repos/BoKrsteski/greenman/commits/$TAG" | jq -r .commit.message)
           BODY=$(curl -s -H "Accept: application/vnd.github+json" "https://api.github.com/repos/BoKrsteski/greenman/releases/tags/$TAG" | jq -r .body)
           DATE=$(curl -s -H "Accept: application/vnd.github+json" "https://api.github.com/repos/BoKrsteski/greenman/releases/tags/$TAG" | jq -r .published_at)
