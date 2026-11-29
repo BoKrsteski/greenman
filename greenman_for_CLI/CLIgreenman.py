@@ -7,13 +7,12 @@ import argparse
 
 # GREENMAN!
 
-#TODO help documentation!!!!
-#TODO colorize outputs!
 
 
 helpDict = {"me":"Here's some general tips & tricks for using greenman.\n\nNOTE: to see further help entries, type 'greenman help list'\n\nthe base components to use greenman are the ORGANIZE and UNWRAP functions.\nto receive further information on each, type 'greenman help organize' or 'greenman help unwrap'\n\nThe order of arguments does not matter!\n'greenman u -d -p /here' will have the same effect as 'greenman u -p /here -d'.\n\nLove, greenman!","help": "getting help for the help command is crazy...\n\nAnyway, use 'greenman help' followed by a command to receive help for it\nDo 'greenman help list' to list all comands you can get help with.",
 "organize": "this command organizes files within the directory that you link afterwards \n\nALIASES:\norganize / o \n\nARGS: \n-p / --path :\nthe path to the dir you want organized. Defaults to current dir.\n\n-o / --only :\nused to filter for filetypes that you want organized. make sure to seperate with commas. \n\n--onedir :\nused to move all files in a directory into a singular further directory. Naming it is imperative.\nExample: greenman o --onedir everything   - Here, the name would be 'everything'\n\n-k / --keyword :\nfilters for files containing the provided string in their name.\n\n-k / --name :\nfilters for files with the same name as the provided string.\n\nEXAMPLES:\ngreenman o   - organizes everything in current dir\ngreenman o .txt,.py   - only organizes python and text files in current dir \ngreenman o -p /home/user/Downloads   - organizes the downloads folder.",
-"unwrap": "this command unwraps files from all Directories inside the target, meaning that it will return all files from further Directories back into the target. \n\nALIASES:\nunwrap / u\n\nargs:\n-p / --path :\nthe path to the dir you want unwrapped. Defaults to current dir.\n\n-o / --only :\nused to filter for filetypes that you want unwrapped. make sure to seperate with commas.\n\n-d / --deep :\nUsed to unwrap all directories within your target recursively. if you set your target to '/target', greenman won't naturally search further than 2 layers, so '/target/stuff/morestuff' would get ignored. -d avoids this by searching everything recursively.\n\n-k / --known :\nThis command is used to filter the unwrapping process so it only includes directories that greenman created itself, So to say directly reverting the organize function without unwrpaping anything else.\nNOTE: It is recommended to use the knownlist to see if any of your unwanted firectories will be affected. Display it using 'greenman kl'.\n\n-d / --onlyDir :\nOnly unwraps directories that are named after this argument.\nExample: 'greenman u -D stuff,morestuff'. This would only unwrap the 'stuff' and 'morestuff' directories.\nMake sure to seperate with commas.\n\nEXAMPLES:\ngreenman u   - unwraps current directory.\ngreenman u -p /path/to/stuff   - unwraps the '/path/to/stuff' directory\ngreenman u -d   - will recursively unwrap all directories in current dir.\ngreenman u -k   - will only unwrap known directories in current directory.\ngreenman u -D stuff,otherstuff,morestuff   - will only unwrap the 'stuff', 'otherstuff' and 'morestuff' Directories in current Directory."}
+"unwrap": "this command unwraps files from all Directories inside the target, meaning that it will return all files from further Directories back into the target. \n\nALIASES:\nunwrap / u\n\nargs:\n-p / --path :\nthe path to the dir you want unwrapped. Defaults to current dir.\n\n-o / --only :\nused to filter for filetypes that you want unwrapped. make sure to seperate with commas.\n\n-d / --deep :\nUsed to unwrap all directories within your target recursively. if you set your target to '/target', greenman won't naturally search further than 2 layers, so '/target/stuff/morestuff' would get ignored. -d avoids this by searching everything recursively.\n\n-k / --known :\nThis command is used to filter the unwrapping process so it only includes directories that greenman created itself, So to say directly reverting the organize function without unwrpaping anything else.\nNOTE: It is recommended to use the knownlist to see if any of your unwanted firectories will be affected. Display it using 'greenman kl'.\n\n-d / --onlyDir :\nOnly unwraps directories that are named after this argument.\nExample: 'greenman u -D stuff,morestuff'. This would only unwrap the 'stuff' and 'morestuff' directories.\nMake sure to seperate with commas.\n\nEXAMPLES:\ngreenman u   - unwraps current directory.\ngreenman u -p /path/to/stuff   - unwraps the '/path/to/stuff' directory\ngreenman u -d   - will recursively unwrap all directories in current dir.\ngreenman u -k   - will only unwrap known directories in current directory.\ngreenman u -D stuff,otherstuff,morestuff   - will only unwrap the 'stuff', 'otherstuff' and 'morestuff' Directories in current Directory.",
+"knownlist": "the knownlist is a list of all filetypes and directory names known to greenman. Using the knownlist command shows all known extensions and what directory they result in.\n\nALIASES:\nknownlist / kl\n\nARGS:\n-s / --simple :\n-s displays a simpler view of the knownlist, only showing the directories known to greenman.\n\n-c / --check :\n-c checks your current directory to see if it holds any directories known to greenman. This is extremely useful if you want to use 'greenman o -k' because you can check what will be targeted before executing it.\n\nEXAMPLES:\ngreenman kl   - displays the full knownlist\ngreenman knownlist -s   - displays a simplified version of the knownlist\ngreenman kl -c   - checks current dir for any directories that match one from the knownlist."}
 
 #unit: "item": "(infotext)\n\nALIASES:\n(aliases)\n\nARGS:\n(args)\n\nEXAMPLES:\n(example)   - (explanation)"
 
@@ -34,14 +33,14 @@ def GmanHelp(command):
     else:
         print(YELLOW+"unknown command"+RESET)
 
-def knownlist(simple,check):
+def knownList(simple,check):
     if check:
         dirs = [f for f in os.listdir(".") if os.path.isdir(os.path.join(".",f))]
         print(SUBTLEGRAY+"Displaying all directories in current dir that are on the knownlist:"+RESET)
         print("--------------------------------------------------------------------")
         anyIn = False
         for i in dirs:
-            if i in buzzwords.values():
+            if i in knownlist.values():
                 print("-"+BLUE+"   "+i+RESET)
                 anyIn = True
         if not anyIn:
@@ -50,11 +49,11 @@ def knownlist(simple,check):
         
     elif simple:
         col = BLUE
-        for i in list(set(buzzwords.values())):
+        for i in list(set(knownlist.values())):
             print(col+i+RESET)
             col = BLUE if col == GREEN else GREEN
     else:   
-        for i,u in buzzwords.items():
+        for i,u in knownlist.items():
             print(f"{i} "+GREEN+"->"+BLUE+f" {u}"+RESET)
 
 def smile():
@@ -119,7 +118,7 @@ p.set_defaults(func = ver)
 p=subparsers.add_parser("knownlist", aliases = ["kl","klist"],help="list all entries to the known list. important for 'greenman u -k'.")
 p.add_argument("-s","--simple", action="store_true",help="view a simplified version with only target dirs") # TODO add to help
 p.add_argument("-c","--check", action="store_true",help="check if current dir contains any dirs that are in the knownlist") # TODO add to help
-p.set_defaults(func = knownlist)
+p.set_defaults(func = knownList)
 
 p=subparsers.add_parser("smile",help="let greenman smile at you :)")
 p.set_defaults(func = smile)

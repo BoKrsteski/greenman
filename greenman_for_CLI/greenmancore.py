@@ -15,103 +15,43 @@ BLUE="\033[94m"
 GRAY = "\033[38;5;244m"
 SUBTLEGRAY = "\033[38;5;251m"
 
-buzzwords = {
+knownlist = {
 ".png": "images",
 ".jpg":"images" ,
-".webp": "images",
-".bmp":"images",
-".tiff": "images",
-".tif": "images",
-".heic": "images",
-".heif": "images",
-".avif": "images",
-".jxl": "images",
-".psd": "images",
-".svg": "images",
 ".ico": "icons",
 ".gif": "gifs",
-
 ".mov": "videos",
 ".mp4": "videos",
 ".webm": "videos",
 ".mkv": "videos",
-".avi":"videos",
-".flv":"videos",
-".wmv": "videos",
 ".m4v":"videos",
-
-
 ".mp3": "audio",
 ".wav":"audio",
 ".flac": "audio",
-".ogg":"audio",
-".m4a":"audio",
-".aac": "audio",
-".opus":"audio",
-".aiff":"audio",
-
-
 ".zip": "ZIPs",
 ".tar.gz": "tarball_archives",
 ".tar": "tarball_archives",
-".7z":"archives",
+".7z":"7zip_archives",
 ".rar":"archives",
-".gz":"gzip_archives",
-".bz2": "bzip2_archives",
-".xz": "xz_archives",
-".zst":"zstd_archives",
-
-
 ".exe":"executables",
-".msi":"windows_installers",
-".apk":"android_packages",
 ".deb":"debian_packages",
-".rpm":"rpm_packages",
-".appimage": "linux_appimages",
-".dmg": "macos_disk_images",
-".pkg":"macos_packages",
-
-
-".pdf": "pdf_documents",
+".pdf": "pdfs",
 ".docx":"word_documents",
-".xlsx":"spreadsheet_files",
-".pptx":"presentation_files",
-".epub": "ebook_files",
-".rtf":"rtf_documents",
+".xlsx":"spreadsheets",
+".pptx":"presentations",
 ".txt":"text_files",
 ".md": "markdown_files",
-
-
 ".py":"python_scripts",
 ".sh":"shell_scripts",
 ".js": "javascript_files",
 ".ts": "javascript_files",
 ".html":"web_files",
 ".css":"web_files",
-".java":"source_code",
-".cpp": "source_code",
-".c":"source_code",
-
+".java":"java_files",
 ".json": "config_files",
-".yaml":"config_files",
-".yml":"config_files",
-".xml":"config_files",
-".csv": "data_files",
-".tsv":"data_files",
-".sqlite": "database_files",
-
-
-".ttf": "font_files",
-".otf":"font_files",
-".woff": "font_files",
-".woff2":"font_files",
-
-
+".db":"databases",
+".sqlite": "databases",
 ".iso": "ISO_images",
-".vhd":"virtual_disk_images",
-".vmdk":"virtual_disk_images",
-".qcow2":"virtual_disk_images",
-
 ".enk":"Enkripto_seeds",
 ".aq": "autoqueries"
 }   
@@ -121,7 +61,7 @@ def organize(path,only,OneDir,keyword,strictName):
         print(RED+"FATAL:"+RESET+" target isn't a directory!")
     else:
         files = [f for f in os.listdir(path) if os.path.isfile(os.path.join(path, f))]
-        ventBuzzWords = {}
+        ventKnownlist = {}
         vent = False
         do_not_execute = False
         if len(files) == 0:
@@ -130,9 +70,9 @@ def organize(path,only,OneDir,keyword,strictName):
         if not only =="all":
             only = only.replace(" ","").split(",")
             for i in only:
-                for u in buzzwords.keys():
+                for u in knownlist.keys():
                     if i == u:
-                        ventBuzzWords[u] = buzzwords.get(u)
+                        ventKnownlist[u] = knownlist.get(u)
                     vent = True
             if vent == False:
                 print(YELLOW+"WARNING:"+RESET+" couldn't find only-item "+BLUE+f"'{only}'"+RESET)
@@ -140,7 +80,7 @@ def organize(path,only,OneDir,keyword,strictName):
         if not do_not_execute:
             loc = "current dir" if path =="." else path
             if vent:
-                print("only organizing " + BLUE+ " , ".join(ventBuzzWords.keys()) + RESET+f" files {"including "+BLUE+f"'{keyword}' "+RESET if keyword != "nil" else ""}{f"named "+BLUE+f"'{strictName}' "+RESET if strictName != "nil" else ""}in " +BLUE+ loc + RESET+"...")
+                print("only organizing " + BLUE+ " , ".join(ventKnownlist.keys()) + RESET+f" files {"including "+BLUE+f"'{keyword}' "+RESET if keyword != "nil" else ""}{f"named "+BLUE+f"'{strictName}' "+RESET if strictName != "nil" else ""}in " +BLUE+ loc + RESET+"...")
             else:
                 print(f"organizing files {f"including "+BLUE+f"'{keyword}' "+RESET if keyword != "nil" else ""}{"named "+BLUE+f"'{strictName}' "+RESET if strictName != "nil" else ""}in "+BLUE+f"{loc}"+RESET+"...")
             curCyc = 0
@@ -153,7 +93,7 @@ def organize(path,only,OneDir,keyword,strictName):
                 Oprint = 1 if prprint != 30 else 0
                 print(f"({BLUE}{curCyc}{RESET}/{BLUE}{fileamt}{RESET}) [{GREEN}{prprint*'='}{Oprint*'O'}{GRAY}{remainder*'-'}{RESET}]", end="\r")
                 time.sleep(0.5/fileamt)
-                finder = ventBuzzWords if vent else buzzwords
+                finder = ventKnownlist if vent else knownlist
                 onedirisFalse = False if OneDir != "off" else True
                 if not vent and keyword!= "nil" or not vent and strictName != "nil":
                     if keyword!= "nil" and keyword in i:
@@ -190,7 +130,7 @@ def organize(path,only,OneDir,keyword,strictName):
                             os.rename(os.path.join(path,i), os.path.join(path,OneDir,i))
                         elif os.access(os.path.join(path,i), os.X_OK):
                             carryOn = True
-                            for a in buzzwords.keys():
+                            for a in knownlist.keys():
                                 if i.endswith(a):
                                     carryOn = False
                                     break
@@ -247,14 +187,14 @@ def unwrap(path,only,deep,known,onlydir):
             else:
                 print(RED+f"FATAL:"+RESET+" No dirs by the name{s} '{",".join(onlydir)}' were found.")
             do_not_execute = True
-        ventBuzzWords = {}
+        ventKnownlist = {}
         vent = False
         if not only =="all":
             only = only.replace(" ","").split(",")
             for i in only:
-                for u in buzzwords.keys():
+                for u in knownlist.keys():
                     if i == u:
-                        ventBuzzWords[u] = buzzwords.get(u)
+                        ventKnownlist[u] = knownlist.get(u)
                     vent = True
             if vent == False:
                 print(YELLOW+"WARNING: "+RESET+f"couldn't find only-item '{only}'")
@@ -262,7 +202,7 @@ def unwrap(path,only,deep,known,onlydir):
         if not do_not_execute:
             loc = "current dir" if path =="." else path
             if vent:
-                print("only unwrapping " + BLUE+" , ".join(ventBuzzWords.keys()) +RESET+ " in " +BLUE+ loc +RESET+ "...")
+                print("only unwrapping " + BLUE+" , ".join(ventKnownlist.keys()) +RESET+ " in " +BLUE+ loc +RESET+ "...")
             elif onlydir[0] != "all":
                 print(f"only unwrapping the '{BLUE+",".join(onlydir)+RESET}' dir{s}...")
             elif known:
@@ -279,7 +219,7 @@ def unwrap(path,only,deep,known,onlydir):
                 Oprint = 1 if prprint != 30 else 0
                 print(f"({BLUE}{curCyc}{RESET}/{BLUE}{diramt}{RESET}) [{GREEN}{prprint*'='}{Oprint*'O'}{GRAY}{remainder*'-'}{RESET}]", end="\r")
                 time.sleep(0.3 /diramt)
-                finder = ventBuzzWords if vent else buzzwords
+                finder = ventKnownlist if vent else knownlist
                 for u in finder.keys():
                     if known or only != "all":
                         do = True if i == finder.get(u) else False

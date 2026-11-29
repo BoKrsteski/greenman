@@ -1,7 +1,16 @@
 @echo off
+set "SCRIPT_DIR=%~dp0"
 set "MYDIR=%USERPROFILE%\bin"
+if exist "%SCRIPT_DIR%CLIgreenman.py" (
+    set "PY_FILE=%SCRIPT_DIR%CLIgreenman.py") 
+else (
+    set "PY_FILE=%SCRIPT_DIR%..\CLIgreenman.py")
 if not exist "%MYDIR%" mkdir "%MYDIR%"
-copy "%~dp0CLIgreenman" "%MYDIR%\CLIgreenman"
+copy /y "%PY_FILE%" "%MYDIR%\CLIgreenman.py" >nul
 echo @echo off > "%MYDIR%\CLIgreenman.bat"
-echo python "%~dp0CLIgreenman" %%* >> "%MYDIR%\CLIgreenman.bat"
-setx PATH "%PATH%;%MYDIR%"
+echo python "%MYDIR%\CLIgreenman.py" %%* >> "%MYDIR%\CLIgreenman.bat"
+set "PATH=%PATH%;%MYDIR%"
+setx PATH "%PATH%;%MYDIR%" >nul
+greenman v --init
+echo.
+pause
