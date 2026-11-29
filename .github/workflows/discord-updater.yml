@@ -1,4 +1,4 @@
-name: greenman release checker
+name: discord updater
 on:
   release:
     types: [published]
