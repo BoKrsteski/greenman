@@ -8,7 +8,7 @@
   Have you ever had a directory full of random, unorganized stuff? No more!<br><br>
   <b>Introducing Greenman</b> — the ultimate directory organization tool.
 </p>
-<a href="https://discord.gg/htBDSKmKeC">Check out our discord!</a>
+<a href="https://discord.gg/htBDSKmKeC",align="center">Check out our discord!</a>
 
 ---
 
