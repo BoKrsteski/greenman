@@ -1,0 +1,19 @@
+name: greenman release checker
+on:
+  release:
+    types: [published]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check for new release
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        run: |
+          TAG="${{ github.event.release.tag_name }}"
+          COMMIT_MSG=$(curl -s -H "Accept: application/vnd.github+json" "https://api.github.com/repos/BoKrsteski/greenman/commits/$TAG" | jq -r .commit.message)
+          BODY=$(curl -s -H "Accept: application/vnd.github+json" "https://api.github.com/repos/BoKrsteski/greenman/releases/tags/$TAG" | jq -r .body)
+          DATE=$(curl -s -H "Accept: application/vnd.github+json" "https://api.github.com/repos/BoKrsteski/greenman/releases/tags/$TAG" | jq -r .published_at)
+          curl -s -X POST "$DISCORD_WEBHOOK" \
+            -H "Content-Type: application/json" \
+            -d "{\"username\": \"greenman\", \"embeds\": [{\"title\": \"${TAG} is out!\", \"description\": \"**Description:** ${COMMIT_MSG}\n\n**Published:** ${DATE}\n${BODY}\n[**get it here**](https://bokrsteski.github.io/greenman)\n or  \n[**check out the repo**](https://github.com/BoKrsteski/greenman)\", \"image\": {\"url\": \"https://raw.githubusercontent.com/BoKrsteski/greenman-discord-bot/main/greenmanBanner.png\"}}]}"   
