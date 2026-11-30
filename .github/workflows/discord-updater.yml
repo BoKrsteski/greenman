@@ -15,7 +15,7 @@ jobs:
           TAG=$(curl -s -H "Accept: application/vnd.github+json" "https://api.github.com/repos/BoKrsteski/greenman/releases/latest" | jq -r .tag_name)
           COMMIT_MSG=$(curl -s -H "Accept: application/vnd.github+json" "https://api.github.com/repos/BoKrsteski/greenman/commits/$TAG" | jq -r .commit.message)
           BODY=$(curl -s -H "Accept: application/vnd.github+json" "https://api.github.com/repos/BoKrsteski/greenman/releases/tags/$TAG" | jq -r .body)
-          DATE=$(curl -s -H "Accept: application/vnd.github+json" "https://api.github.com/repos/BoKrsteski/greenman/releases/tags/$TAG" | jq -r .published_at)
+          DATE=$(date -d "$(echo "$RELEASE" | jq -r '.published_at')" "+%d.%m.%Y at %H:%M")
           curl -s -X POST "$DISCORD_WEBHOOK" \
             -H "Content-Type: application/json" \
             -d "{\"username\": \"greenman\", \"embeds\": [{\"title\": \"${TAG} is out!\", \"description\": \"**Description:** ${COMMIT_MSG}\n\n**Published:** ${DATE}\n${BODY}\n[**get it here**](https://bokrsteski.github.io/greenman)\n or  \n[**check out the repo**](https://github.com/BoKrsteski/greenman)\", \"image\": {\"url\": \"https://raw.githubusercontent.com/BoKrsteski/greenman/main/greenman_GUI/data/banners/greenmanBanner.png\"}}]}"   
