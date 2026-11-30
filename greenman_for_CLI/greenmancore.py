@@ -17,7 +17,8 @@ SUBTLEGRAY = "\033[38;5;251m"
 
 knownlist = {
 ".png": "images",
-".jpg":"images" ,
+".jpg":"images",
+".webp":"images",
 ".ico": "icons",
 ".gif": "gifs",
 ".mov": "videos",
@@ -159,7 +160,8 @@ def unwrapunit(i,absopath):
             while fileExists:
                 renamed = True
                 number += 1
-                newname = f"{number}{x}"
+                newName,extension = os.path.splitext(os.path.join(absopath,x))
+                newname = f"{newName}({number}){extension}"
                 fileExists = True if os.path.isfile(os.path.join(absopath,newname)) else False
             if renamed:
                 os.rename(aix,os.path.join(absopath,newname))
@@ -237,7 +239,8 @@ def unwrap(path,only,deep,known,onlydir):
                                 while fileExists:
                                     renamed=True
                                     number += 1
-                                    newname = f"{number}{x}"
+                                    newName,extension = os.path.splitext(os.path.join(absopath,x))
+                                    newname = f"{newName}({number}){extension}"
                                     fileExists = True if os.path.isfile(os.path.join(absopath,newname)) else False
                                 if renamed:
                                     os.rename(aix,os.path.join(absopath,newname))
