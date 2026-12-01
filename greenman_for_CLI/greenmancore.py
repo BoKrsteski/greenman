@@ -52,6 +52,7 @@ knownlist = {
 ".json": "config_files",
 ".db":"databases",
 ".sqlite": "databases",
+".AppImage": "appimages",
 ".iso": "ISO_images",
 ".enk":"Enkripto_seeds",
 ".aq": "autoqueries"

@@ -89,7 +89,7 @@ def ver(Isinit):
 
 
 parser = argparse.ArgumentParser(prog='greenman')
-subparsers = parser.add_subparsers(dest='command', required=True)
+subparsers = parser.add_subparsers(dest='command', required=False)
 
 p = subparsers.add_parser('organize', aliases=['o'], help='Organize a directory')
 p.add_argument("-p", "--path", type=str, default=".",help="the path to the dir you want organized. Default is your current dir")
