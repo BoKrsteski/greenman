@@ -5,7 +5,12 @@ import os
 import math
 import time
 from pathlib import Path
+import sys
+import json
 # GREENMAN!
+
+main_path = Path(__file__).resolve()
+json_path = os.path.join(os.path.dirname(main_path)+"/data/knownlist.json")
 
 GREEN = "\033[32m"
 RESET = "\033[0m"
@@ -15,48 +20,21 @@ BLUE="\033[94m"
 GRAY = "\033[38;5;244m"
 SUBTLEGRAY = "\033[38;5;251m"
 
-knownlist = {
-".png": "images",
-".jpg":"images",
-".webp":"images",
-".ico": "icons",
-".gif": "gifs",
-".mov": "videos",
-".mp4": "videos",
-".webm": "videos",
-".mkv": "videos",
-".m4v":"videos",
-".mp3": "audio",
-".wav":"audio",
-".flac": "audio",
-".zip": "ZIPs",
-".tar.gz": "tarball_archives",
-".tar": "tarball_archives",
-".7z":"7zip_archives",
-".rar":"archives",
-".exe":"executables",
-".deb":"debian_packages",
-".pdf": "pdfs",
-".docx":"word_documents",
-".xlsx":"spreadsheets",
-".pptx":"presentations",
-".txt":"text_files",
-".md": "markdown_files",
-".py":"python_scripts",
-".sh":"shell_scripts",
-".js": "javascript_files",
-".ts": "javascript_files",
-".html":"web_files",
-".css":"web_files",
-".java":"java_files",
-".json": "config_files",
-".db":"databases",
-".sqlite": "databases",
-".AppImage": "appimages",
-".iso": "ISO_images",
-".enk":"Enkripto_seeds",
-".aq": "autoqueries"
-}   
+def mklink(url, Name=None):
+    if Name is None:
+        Name = url
+    return f'\033]8;;{url}\033\\{Name}\033]8;;\033\\'
+
+
+try:
+    with open(json_path, "r") as f:
+        knownlist = json.load(f)
+except FileNotFoundError:
+    print(RED+"ERROR:"+YELLOW+" 'knownlist.json' could not be found!\n\n"+RESET+"please reinstall the .json from "+mklink("https://github.com/BoKrsteski/greenman/greenman_for_CLI/data/knownlist.json","the repo.")+"\nThen execute the following command:\n\n"+BLUE+"LINUX:\n"+RESET+f"mv (path to json) {json_path}\n"+BLUE+"Windows CLI:\n"+RESET+f"move (path to json) {json_path}")
+    sys.exit(0)
+if len(knownlist) == 0:
+    print(RED+"ERROR:"+RESET+"'knownlist.json' is empty. please replace it!\n\nRedownload the .json from "+mklink("https://github.com/BoKrsteski/greenman/greenman_for_CLI/data/knownlist.json","the repo.")+f" Then, replace it. Find it here:\n{json_path}")
+    sys.exit(0)
 
 def organize(path,only,OneDir,keyword,strictName):
     if not os.path.isdir(path):

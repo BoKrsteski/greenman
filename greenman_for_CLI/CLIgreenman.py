@@ -16,6 +16,12 @@ helpDict = {"me":GREEN+"Here's some general tips & tricks for using greenman."+R
 
 #unit: "item": "(infotext)\n\nALIASES:\n(aliases)\n\nARGS:\n(args)\n\nEXAMPLES:\n(example)   - (explanation)"
 
+def mklink(url, Name=None):
+    if Name is None: 
+        Name = url
+    escape_mask = '\033]8;{};{}\033\\{}\033]8;;\033\\'
+    return escape_mask.format(url,Name)
+
 helpAliases = {"o": "organize","u":"unwrap","kl":"knownlist"}
 def GmanHelp(command):
     if command in helpDict.keys():
