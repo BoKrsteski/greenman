@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-
+from data.colors import *
 import os
 import math
 import time
@@ -10,7 +10,7 @@ import json
 # GREENMAN!
 
 main_path = Path(__file__).resolve()
-json_path = os.path.join(os.path.dirname(main_path)+"/data/knownlist.json")
+knownlist_path = os.path.join(os.path.dirname(main_path)+"/data/knownlist.json")
 
 GREEN = "\033[32m"
 RESET = "\033[0m"
@@ -27,13 +27,13 @@ def mklink(url, Name=None):
 
 
 try:
-    with open(json_path, "r") as f:
+    with open(knownlist_path, "r") as f:
         knownlist = json.load(f)
 except FileNotFoundError:
-    print(RED+"ERROR:"+YELLOW+" 'knownlist.json' could not be found!\n\n"+RESET+"please reinstall the .json from "+mklink("https://github.com/BoKrsteski/greenman/greenman_for_CLI/data/knownlist.json","the repo.")+"\nThen execute the following command:\n\n"+BLUE+"LINUX:\n"+RESET+f"mv (path to json) {json_path}\n"+BLUE+"Windows CLI:\n"+RESET+f"move (path to json) {json_path}")
+    print(RED+"ERROR:"+YELLOW+" 'knownlist.json' could not be found!\n\n"+RESET+"please reinstall the .json from "+mklink("https://github.com/BoKrsteski/greenman/greenman_for_CLI/data/knownlist.json","the repo.")+"\nThen execute the following command:\n\n"+BLUE+"LINUX:\n"+RESET+f"mv (path to json) {knownlist_path}\n"+BLUE+"Windows CLI:\n"+RESET+f"move (path to json) {knownlist_path}")
     sys.exit(0)
 if len(knownlist) == 0:
-    print(RED+"ERROR:"+RESET+"'knownlist.json' is empty. please replace it!\n\nRedownload the .json from "+mklink("https://github.com/BoKrsteski/greenman/greenman_for_CLI/data/knownlist.json","the repo.")+f" Then, replace it. Find it here:\n{json_path}")
+    print(RED+"ERROR:"+RESET+"'knownlist.json' is empty. please replace it!\n\nRedownload the .json from "+mklink("https://github.com/BoKrsteski/greenman/greenman_for_CLI/data/knownlist.json","the repo.")+f" Then, replace it. Find it here:\n{knownlist_path}")
     sys.exit(0)
 
 def organize(path,only,OneDir,keyword,strictName):
