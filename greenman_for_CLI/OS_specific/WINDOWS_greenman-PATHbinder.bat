@@ -9,6 +9,6 @@ if exist "%SCRIPT_DIR%CLIgreenman.py" (
 )
 echo @echo off > "%MYDIR%\greenman.bat"
 echo python "%PY_FILE%" %%* >> "%MYDIR%\greenman.bat"
-setx PATH "%PATH%;%MYDIR%" >nul
-greenman v --init
+echo %USERPATH% | findstr /i "%MYDIR%" >nul || setx PATH "%USERPATH%;%MYDIR%" >nul
+call "%MYDIR%\greenman.bat" v --init
 pause   
