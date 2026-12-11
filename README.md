@@ -49,11 +49,20 @@ The GUI version will also be available in the **releases** tab as an executable.
 
 **Examples:**
 
-```greenman help``` receive general help
+```
+greenman help
+```
+receive general help
 
-```greenman help list```view the list of help entries
+```
+greenman help list
+```
+view the list of help entries
 
-```greenman help (entry name)```view a help entry
+```
+greenman help (entry name)
+```
+view a help entry
 
 ---
 
