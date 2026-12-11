@@ -54,11 +54,13 @@ greenman help
 ```
 receive general help
 
+---
 ```
 greenman help list
 ```
 view the list of help entries
 
+---
 ```
 greenman help (entry name)
 ```
