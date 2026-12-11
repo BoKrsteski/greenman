@@ -47,24 +47,7 @@ The GUI version will also be available in the **releases** tab as an executable.
 
 `command` — `help` only takes one argument, so just type `help` followed by the command you want help with. Type `help list` to see a list of commands.
 
-**Examples:**
 
-```
-greenman o -p ~/Downloads
-```
-organizes all files in the downloads directory
-
-```
-greenman o -p ~/Downloads -o .deb
-```
-only organizes debian packages in your downloads
-
-```
-greenman o
-```
-organizes all files in the current directory 
-
----
 
 ### `organize` / `o`
 
@@ -82,11 +65,21 @@ organizes all files in the current directory
 | `-n` / `—-name` |  only organizes files with names EQUAL the passed name. |
 
 **Examples:**
+
 ```
-greenman o -p ~/Downloads — organizes all files in the downloads directory
-greenman o -p ~/Downloads -o .deb — only organizes debian packages in your downloads
-greenman o` — organizes all files in the current directory   
+greenman o -p ~/Downloads
 ```
+organizes all files in the downloads directory
+
+```
+greenman o -p ~/Downloads -o .deb
+```
+only organizes debian packages in your downloads
+
+```
+greenman o
+```
+organizes all files in the current directory 
 
 ---
 
