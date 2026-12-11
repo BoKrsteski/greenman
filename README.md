@@ -47,7 +47,24 @@ The GUI version will also be available in the **releases** tab as an executable.
 
 `command` — `help` only takes one argument, so just type `help` followed by the command you want help with. Type `help list` to see a list of commands.
 
+**Examples:**
 
+```
+greenman help
+```
+receive general help
+
+```
+greenman help list
+```
+view the list of help entries
+
+```
+greenman help (entry name)
+```
+view a help entry
+
+---
 
 ### `organize` / `o`
 
