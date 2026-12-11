@@ -50,7 +50,7 @@ def organize(path,only,OneDir,keyword,strictName):
         if len(files) >= 30:
             goOn = False
             while not goOn:
-                confirm = input(f"This action will organize {len(files)} files. Do you wish to continue [y/n]?")
+                confirm = input(YELLOW+"WARNING: This action will organize "+BLUE+len(files)+YELLOW+" files. "+RESET+"Do you wish to continue [y/n]?\n")
                 if confirm =="n":
                     do_not_execute == True
                     print(RED+"aborted."+RESET)
