@@ -47,6 +47,18 @@ def organize(path,only,OneDir,keyword,strictName):
         if len(files) == 0:
             print(RED+"FATAL:"+RESET+" No files in target directory!")
             do_not_execute = True
+        if len(files) >= 30:
+            goOn = False
+            while not goOn:
+                confirm = input(f"This action will organize {len(files)} files. Do you wish to continue [y/n]?")
+                if confirm =="n":
+                    do_not_execute == True
+                    print(RED+"aborted."+RESET)
+                    goOn = True
+                elif confirm =="y":
+                    goOn =True
+                else:
+                    print(RED+"invalid input!"+RESET)
         if not only =="all":
             only = only.replace(" ","").split(",")
             for i in only:
