@@ -78,7 +78,7 @@ greenman help (entry name)
 | Flag | Description |
 |------|-------------|
 | `-p` / `--path` | Path to the directory to organize. Default: current. |
-| `-o` / `--only` | Filter by extensions. Default: all. |
+| `-o` / `--only` | Filter files by extensions. Default: all. |
 | `—-onedir` | organizes all files into one directory. |
 | `-k` / `—-keyword` | only organizes files with names that INCLUDE the passed keyword. |
 | `-n` / `—-name` |  only organizes files with names EQUAL the passed name. |
