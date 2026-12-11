@@ -68,6 +68,7 @@ greenman o                             # organizes all files in the current dire
 |------|-------------|
 | `-p` / `--path` | Path to the directory to organize. Default: current. |
 | `-o` / `--only` | Filter by extensions. Default: all. |
+| ˋ-Dˋ / ˋ—-onedirˋ | organizes all files into one directory |
 
 **Examples:**
 ```
