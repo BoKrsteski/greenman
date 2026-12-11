@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+    paths:
+      - 'greenman_for_CLI/**'   
 
 jobs:
   detect-and-release:
