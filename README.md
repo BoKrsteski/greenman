@@ -119,12 +119,19 @@ organizes all files in the current directory
 
 **Examples:**
 
+unwrap all nested contents into current dir
 ```
-greenman u -d            # unwrap all nested contents into current dir
-greenman u -k            # only unwrap Greenman-named directories
-greenman u -D coolstuff  # only unwrap "coolstuff"
+greenman u -d
 ```
-
+---
+only unwrap directories created/known to greenman
+```
+greenman u -k 
+```
+only unwrap "coolstuff"
+```
+greenman u -D coolstuff 
+```
 ---
 
 ### `knownlist` / `klist` / `kl`
@@ -132,10 +139,26 @@ greenman u -D coolstuff  # only unwrap "coolstuff"
 **Use case:**
 `kl` displays all extensions and dirnames known to greenman. Useful if you want to see what `greenman u -k` includes.
 
-**Arguments:** None lol
+**Arguments:**
+| Flag | Description |
+|------|-------------|
+| `-s` / `--simple` | show a simpler view of the knownlist |
+| `-c` / `--check` | check your current directory for any knownlist compatible children dirs|
 
 **Example:**
 
+display the knownlist
 ```
 greenman kl
-```   
+```
+---
+display a simple view of the knownlist 
+```
+greenman kl -s
+```
+---
+check the current dir for compatible children
+```
+greenman kl -c
+```
+---
