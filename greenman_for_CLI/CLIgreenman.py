@@ -146,4 +146,6 @@ if args.command in commands.keys():
         args.func(*params)
     else:
         args.func()
+elif not args.command:
+    print("how can I help you today?")
 
