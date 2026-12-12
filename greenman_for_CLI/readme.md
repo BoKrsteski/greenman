@@ -38,17 +38,13 @@ That's the PATH magic for ya :)
 
 ## set up:
 
-First, install both python files from this directory 
+First, install any release of your choice.
 
-then, get the `LINUX_greenman-PATHbinder.sh` file from the __OS_specific__ folder.
+Now, to set up Greenman CLI in your linux terminal, ensure that `LINUX_greenman-PATHbinder.sh` has the `+x` permission. this should be the case by default.
 
-Now, to set up Greenman CLI in your linux terminal, ensure that `LINUX_greenman-PATHbinder.sh` has the `+x` permission. They should have it by default but you never know.
+If it doesn't have the `+x` permission, run `chmod +x LINUX_greenman-PATHbinder.sh` to assign it.
 
-If they don't have the `+x` permission, run `chmod +x LINUX_greenman-PATHbinder.sh CLIgreenman.py`. Now they should have it.
-
-(Although `greenmancore.py` is extremely important. It doesnt need any permissions, as it gets imported by `CLIgreenman.py`)
-
-Make sure all files are in the same directory (preferably even in their very own one). then execute `LINUX_greenman-PATHbinder.sh`.
+Make sure all files are in the same directory (preferably even in their very own one). then execute `LINUX_greenman-PATHbinder.sh` from the `OS_specific` directory.
 
 Usually this doesn't require superuser rights.
 
