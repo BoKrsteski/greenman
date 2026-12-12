@@ -12,13 +12,6 @@ import json
 main_path = Path(__file__).resolve()
 knownlist_path = os.path.join(os.path.dirname(main_path)+"/data/knownlist.json")
 
-GREEN = "\033[32m"
-RESET = "\033[0m"
-RED="\033[31m"
-YELLOW= "\033[93m"
-BLUE="\033[94m"
-GRAY = "\033[38;5;244m"
-SUBTLEGRAY = "\033[38;5;251m"
 
 def mklink(url, Name=None):
     if Name is None:
