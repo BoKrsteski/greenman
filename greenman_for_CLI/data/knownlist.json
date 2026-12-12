@@ -38,5 +38,6 @@
     ".AppImage": "appimages",
     ".iso": "ISO_images",
     ".enk": "Enkripto_seeds",
-    ".aq": "autoqueries"
+    ".aq": "autoqueries",
+    "exec": "if_you_see_this_something_broke"
 }

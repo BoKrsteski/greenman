@@ -36,6 +36,49 @@ if len(knownlist) == 0:
     print(RED+"ERROR:"+RESET+"'knownlist.json' is empty. please replace it!\n\nRedownload the .json from "+mklink("https://github.com/BoKrsteski/greenman/greenman_for_CLI/data/knownlist.json","the repo.")+f" Then, replace it. Find it here:\n{knownlist_path}")
     sys.exit(0)
 
+def runcheck(mode,items,finder,absopath,known = False,only = "all",deep = False):
+    targets = []
+    if mode == "FILE":
+        for i in items:
+            for x in finder.keys():
+                if x == "exec" and os.access(os.path.join(absopath,i), os.X_OK):
+                    carryOn = True
+                    for a in knownlist.keys():
+                        if i.endswith(a):
+                            carryOn = False
+                            break
+                    if carryOn:
+                        targets.append(i)
+                elif i.endswith(x):
+                    targets.append(i)
+                    break
+    else:
+        for i in items:
+            #print("item:",i)
+            if known or only != "all":
+                do = True if i == finder.get(u) else False
+            else:
+                do=True
+            if do:
+                if deep:
+                    if checkunwrapunit(i,absopath,finder):
+                        targets.append(i)
+                else:    
+                    for x in [f for f in os.listdir(os.path.join(absopath,i)) if os.path.isfile(os.path.join(absopath,i, f))]:
+                        aix = os.path.join(absopath,i,x)
+                        if only != "all":
+                            for a in finder.keys():
+                                if aix.endswith(a):
+                                    break
+                            else:
+                                continue
+                        targets.append(i) # nly touches dirs and sees if it contains a target, then reports back. One suffices.
+                        # print(i)
+                        break
+                    
+
+    return targets
+
 def organize(path,only,OneDir,keyword,strictName):
     if not os.path.isdir(path):
         print(RED+"FATAL:"+RESET+" target isn't a directory!")
@@ -47,18 +90,6 @@ def organize(path,only,OneDir,keyword,strictName):
         if len(files) == 0:
             print(RED+"FATAL:"+RESET+" No files in target directory!")
             do_not_execute = True
-        if len(files) >= 30:
-            goOn = False
-            while not goOn:
-                confirm = input(YELLOW+"WARNING:"+RESET+" This action will organize "+BLUE+str(len(files))+RESET+" files. Do you wish to continue [y/n]?\n")
-                if confirm =="n":
-                    do_not_execute == True
-                    print(RED+"aborted."+RESET)
-                    goOn = True
-                elif confirm =="y":
-                    goOn =True
-                else:
-                    print(RED+"invalid input!"+RESET)
         if not only =="all":
             only = only.replace(" ","").split(",")
             for i in only:
@@ -69,23 +100,37 @@ def organize(path,only,OneDir,keyword,strictName):
             if vent == False:
                 print(YELLOW+"WARNING:"+RESET+" couldn't find only-item "+BLUE+f"'{only}'"+RESET)
                 do_not_execute = True
+        finder = ventKnownlist if vent else knownlist
+        targets = runcheck("FILE",files,finder,path,only=only)
+        if len(targets) >= 30:
+            goOn = False
+            while not goOn:
+                confirm = input(YELLOW+"WARNING:"+RESET+" This action will organize "+BLUE+str(len(targets))+RESET+" files. Do you wish to continue [y/n]?\n")
+                if confirm =="n":
+                    do_not_execute == True
+                    print(RED+"aborted."+RESET)
+                    goOn = True
+                    do_not_execute = True
+                elif confirm =="y":
+                    goOn =True
+                else:
+                    print(RED+"invalid input!"+RESET)
         if not do_not_execute:
             loc = "current dir" if path =="." else path
             if vent:
-                print("only organizing " + BLUE+ " , ".join(ventKnownlist.keys()) + RESET+f" files {"including "+BLUE+f"'{keyword}' "+RESET if keyword != "nil" else ""}{f"named "+BLUE+f"'{strictName}' "+RESET if strictName != "nil" else ""}in " +BLUE+ loc + RESET+"...")
+                print(f"only organizing {GREEN+str(len(targets))+RESET}" + BLUE+ " , ".join(ventKnownlist.keys()) + RESET+f" files {"including "+BLUE+f"'{keyword}' "+RESET if keyword != "nil" else ""}{f"named "+BLUE+f"'{strictName}' "+RESET if strictName != "nil" else ""}in " +BLUE+ loc + RESET+"...")
             else:
-                print(f"organizing files {f"including "+BLUE+f"'{keyword}' "+RESET if keyword != "nil" else ""}{"named "+BLUE+f"'{strictName}' "+RESET if strictName != "nil" else ""}in "+BLUE+f"{loc}"+RESET+"...")
+                print(f"organizing {BLUE+str(len(targets))+RESET} files {f"including "+BLUE+f"'{keyword}' "+RESET if keyword != "nil" else ""}{"named "+BLUE+f"'{strictName}' "+RESET if strictName != "nil" else ""}in "+BLUE+f"{loc}"+RESET+"...")
             curCyc = 0
             for i in files:
                 curCyc += 1
-                fileamt = len(files)
+                fileamt = len(targets) if len(targets) != 0 else len(files)
                 progress = math.floor(curCyc/len(files)*30)
                 remainder = 30 - progress
                 prprint=progress-1 if progress != 30 else progress
                 Oprint = 1 if prprint != 30 else 0
                 print(f"({BLUE}{curCyc}{RESET}/{BLUE}{fileamt}{RESET}) [{GREEN}{prprint*'='}{Oprint*'O'}{GRAY}{remainder*'-'}{RESET}]", end="\r")
                 time.sleep(0.5/fileamt)
-                finder = ventKnownlist if vent else knownlist
                 onedirisFalse = False if OneDir != "off" else True
                 if not vent and keyword!= "nil" or not vent and strictName != "nil":
                     if keyword!= "nil" and keyword in i:
@@ -133,11 +178,27 @@ def organize(path,only,OneDir,keyword,strictName):
 
             print(GREEN+"done!"+RESET)
 
-def unwrapunit(i,absopath):
+
+def checkunwrapunit(i,absopath,finder):
+    hitGold = False
+    for x in [f for f in os.listdir(os.path.join(absopath,i))]:
+        if hitGold:
+            break
+        aix = os.path.join(absopath,i,x)
+        if os.path.isdir(aix):
+            checkunwrapunit(x,os.path.join(absopath,i),finder)
+        elif os.path.isfile(aix):
+            for z in finder.keys():
+                if aix.endswith(z) or z=="exec" and os.access(os.path.join(absopath,aix), os.X_OK):
+                    hitGold = True
+                    break
+        return hitGold
+
+def unwrapunit(i,absopath,finder):
     for x in [f for f in os.listdir(os.path.join(absopath,i))]:
         aix = os.path.join(absopath,i,x)
         if os.path.isdir(aix):
-            unwrapunit(x,os.path.join(absopath,i))
+            unwrapunit(x,os.path.join(absopath,i),finder)
             empty = True
             for _ in os.scandir(aix):
                 empty = False
@@ -145,19 +206,28 @@ def unwrapunit(i,absopath):
             if empty:
                 os.rmdir(aix)
         elif os.path.isfile(aix):
-            number=2
-            fileExists = True if os.path.isfile(os.path.join(absopath,x)) else False
-            renamed = False
-            while fileExists:
-                renamed = True
-                number += 1
-                newName,extension = os.path.splitext(os.path.join(absopath,x))
-                newname = f"{newName}({number}){extension}"
-                fileExists = True if os.path.isfile(os.path.join(absopath,newname)) else False
-            if renamed:
-                os.rename(aix,os.path.join(absopath,newname))
-            else:
-                os.rename(aix,os.path.join(absopath,x))
+            for z in finder.keys():
+                # stupid debug stuff
+                #print()
+                #print(z)
+                #print(aix)
+                #print()
+                if aix.endswith(z) or z=="exec" and os.access(os.path.join(absopath,aix), os.X_OK):
+                    print("this")
+                    number=2
+                    fileExists = True if os.path.isfile(os.path.join(absopath,x)) else False
+                    renamed = False
+                    while fileExists:
+                        renamed = True
+                        number += 1
+                        newName,extension = os.path.splitext(os.path.join(absopath,x))
+                        newname = f"{newName}({number}){extension}"
+                        fileExists = True if os.path.isfile(os.path.join(absopath,newname)) else False
+                    if renamed:
+                        os.rename(aix,os.path.join(absopath,newname))
+                    else:
+                        os.rename(aix,os.path.join(absopath,x))
+                    break
     
 
 
@@ -178,7 +248,7 @@ def unwrap(path,only,deep,known,onlydir):
             if onlydir[0] == "all":
                 print(RED+"FATAL:"+RESET+" No directories found to unwrap.")
             else:
-                print(RED+f"FATAL:"+RESET+" No dirs by the name{s} '{",".join(onlydir)}' were found.")
+                print(RED+"FATAL:"+RESET+f" No dirs by the name{s} '{",".join(onlydir)}' were found.")
             do_not_execute = True
         ventKnownlist = {}
         vent = False
@@ -192,6 +262,24 @@ def unwrap(path,only,deep,known,onlydir):
             if vent == False:
                 print(YELLOW+"WARNING: "+RESET+f"couldn't find only-item '{only}'")
                 do_not_execute = True
+        finder = ventKnownlist if vent else knownlist
+        targets = runcheck("DIR",dirs,finder,path,known,only,deep)
+        if len(targets) == 0:
+            do_not_execute = True
+            print(RED+"ERROR:"+RESET+" No direcories matching specified criteria found!")
+        if len(targets) >= 5:
+            goOn = False
+            while not goOn:
+                confirm = input(YELLOW+"WARNING:"+RESET+" This action will unwrap "+BLUE+str(len(targets))+RESET+" directories. Do you wish to continue [y/n]?\n")
+                if confirm =="n":
+                    do_not_execute == True
+                    print(RED+"aborted."+RESET)
+                    goOn = True
+                    do_not_execute = True
+                elif confirm =="y":
+                    goOn =True
+                else:
+                    print(RED+"invalid input!"+RESET)
         if not do_not_execute:
             loc = "current dir" if path =="." else path
             if vent:
@@ -205,25 +293,31 @@ def unwrap(path,only,deep,known,onlydir):
             curCyc = 0
             for i in dirs:
                 curCyc += 1
-                diramt = len(dirs)
+                diramt = len(targets)
                 progress = math.floor(curCyc/len(dirs)*30)
                 remainder = 30 - progress
                 prprint=progress-1 if progress != 30 else progress
                 Oprint = 1 if prprint != 30 else 0
                 print(f"({BLUE}{curCyc}{RESET}/{BLUE}{diramt}{RESET}) [{GREEN}{prprint*'='}{Oprint*'O'}{GRAY}{remainder*'-'}{RESET}]", end="\r")
                 time.sleep(0.3 /diramt)
-                finder = ventKnownlist if vent else knownlist
-                for u in finder.keys():
-                    if known or only != "all":
+                for u in finder:
+                    if known:
                         do = True if i == finder.get(u) else False
                     else:
                         do=True
                     if do:
                         if deep:
-                            unwrapunit(i,absopath)
+                            unwrapunit(i,absopath,finder)
+                            unwrapunit(i,absopath,finder)
                         else:    
                             for x in [f for f in os.listdir(os.path.join(absopath,i)) if os.path.isfile(os.path.join(absopath,i, f))]:
                                 aix = os.path.join(absopath,i,x)
+                                if only != "all":
+                                    for a in finder.keys():
+                                        if aix.endswith(a):
+                                            break
+                                    else:
+                                        continue
                                 number=1
                                 fileExists = True if os.path.isfile(os.path.join(absopath,x)) else False
                                 renamed=False
