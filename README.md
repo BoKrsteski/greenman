@@ -128,7 +128,7 @@ greenman u -d
 ---
 only unwrap directories created/known to greenman
 ```
-greenman u -k 
+greenman u -K
 ```
 only unwrap "coolstuff"
 ```
