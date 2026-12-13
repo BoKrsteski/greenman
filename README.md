@@ -55,12 +55,14 @@ greenman help
 ```
 
 ---
+
 view the list of help entries
 ```
 greenman help list
 ```
 
 ---
+
 view a help entry
 ```
 greenman help (entry name)
@@ -85,20 +87,29 @@ greenman help (entry name)
 
 **Examples:**
 
+
+organizes all files in the downloads directory
+
 ```
 greenman o -p ~/Downloads
 ```
-organizes all files in the downloads directory
+
+---
+
+only organizes debian packages in your downloads
 
 ```
 greenman o -p ~/Downloads -o .deb
 ```
-only organizes debian packages in your downloads
+
+---
+
+organizes all files in the current directory 
+
 
 ```
 greenman o
 ```
-organizes all files in the current directory 
 
 ---
 
@@ -122,18 +133,27 @@ organizes all files in the current directory
 **Examples:**
 
 unwrap all nested contents into current dir
+
 ```
 greenman u -d
 ```
+
 ---
+
 only unwrap directories created/known to greenman
+
 ```
 greenman u -K
 ```
+
+---
+
 only unwrap "coolstuff"
+
 ```
 greenman u -D coolstuff 
 ```
+
 ---
 
 ### `knownlist` / `klist` / `kl`
@@ -150,19 +170,27 @@ greenman u -D coolstuff
 **Example:**
 
 display the knownlist
+
 ```
 greenman kl
 ```
+
 ---
+
 display a simple view of the knownlist 
+
 ```
 greenman kl -s
 ```
+
 ---
+
 check the current dir for compatible children
+
 ```
 greenman kl -c
 ```
+
 ---
 
 ### `version` / `ver` / `v`
@@ -177,6 +205,7 @@ None :)
 **Example:**
 
 display the current version
+
 ```
 greenman v
 ```
