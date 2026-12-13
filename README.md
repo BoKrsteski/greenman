@@ -164,3 +164,20 @@ check the current dir for compatible children
 greenman kl -c
 ```
 ---
+
+### `version` / `ver` / `v`
+
+**Use case:**
+displays greenman's current version.
+
+**Arguments:**
+None :)
+
+**Example:**
+
+display the current version
+```
+greenman v
+```
+---
+
