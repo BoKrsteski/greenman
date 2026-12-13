@@ -114,8 +114,10 @@ organizes all files in the current directory
 | `-p` / `--path` | Path to the directory to unwrap. Default: current. |
 | `-o` / `--only` | Filter by extensions. Default: all. |
 | `-d` / `--deep` | Recursively unwrap nested directories. |
-| `-k` / `--known` | Only unwrap directories Greenman recognizes. |
+| `-K` / `--known` | Only unwrap directories Greenman recognizes. |
 | `-D` / `--onlydir` | Filter for specific directory names. |
+|`-k` / `—-keyword` | only unwraps files with names that INCLUDE the passed keyword. |
+| `-n` / `—-name` |  only unwraps files with names EQUAL the passed name. |
 
 **Examples:**
 
