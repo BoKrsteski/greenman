@@ -9,16 +9,20 @@ import sys
 import json
 # GREENMAN!
 
+
+# TODO keyword/strictname args for unwrapping
+
+# finding the knownlist:
 main_path = Path(__file__).resolve()
 knownlist_path = os.path.join(os.path.dirname(main_path)+"/data/knownlist.json")
 
-
+# link embed creator. name is what will be seen.
 def mklink(url, Name=None):
     if Name is None:
         Name = url
     return f'\033]8;;{url}\033\\{Name}\033]8;;\033\\'
 
-
+# trying to ping the knownlist
 try:
     with open(knownlist_path, "r") as f:
         knownlist = json.load(f)
@@ -29,7 +33,10 @@ if len(knownlist) == 0:
     print(RED+"ERROR:"+RESET+"'knownlist.json' is empty. please replace it!\n\nRedownload the .json from "+mklink("https://github.com/BoKrsteski/greenman/greenman_for_CLI/data/knownlist.json","the repo.")+f" Then, replace it. Find it here:\n{knownlist_path}")
     sys.exit(0)
 
-def runcheck(mode,items,finder,absopath,known = False,only = "all",deep = False):
+
+#functions as both a diagnostics and target amount prediction mechanism for for organizing and unrwrapping
+# TODO keyword and strctname prediction
+def runcheck(mode,items,finder,absopath,known = False,only = "all",deep = False,keyword="nil",name="nil"):
     targets = []
     if mode == "FILE":
         for i in items:
@@ -40,6 +47,10 @@ def runcheck(mode,items,finder,absopath,known = False,only = "all",deep = False)
                         if i.endswith(a):
                             carryOn = False
                             break
+                    if keyword != "nil" and keyword not in aix:
+                        break
+                    if name != "nil" and Path(aix).stem != name:
+                        break
                     if carryOn:
                         targets.append(i)
                 elif i.endswith(x):
@@ -54,7 +65,7 @@ def runcheck(mode,items,finder,absopath,known = False,only = "all",deep = False)
                 do=True
             if do:
                 if deep:
-                    if checkunwrapunit(i,absopath,finder):
+                    if checkunwrapunit(i,absopath,finder,keyword,name):
                         targets.append(i)
                 else:    
                     for x in [f for f in os.listdir(os.path.join(absopath,i)) if os.path.isfile(os.path.join(absopath,i, f))]:
@@ -65,12 +76,17 @@ def runcheck(mode,items,finder,absopath,known = False,only = "all",deep = False)
                                     break
                             else:
                                 continue
+                        if keyword != "nil" and keyword not in aix:
+                            continue
+                        if name != "nil" and Path(aix).stem != name:
+                            continue
                         targets.append(i) # nly touches dirs and sees if it contains a target, then reports back. One suffices.
                         # print(i)
                         break
                     
 
     return targets
+
 
 def organize(path,only,OneDir,keyword,strictName):
     if not os.path.isdir(path):
@@ -93,8 +109,10 @@ def organize(path,only,OneDir,keyword,strictName):
             if vent == False:
                 print(YELLOW+"WARNING:"+RESET+" couldn't find only-item "+BLUE+f"'{only}'"+RESET)
                 do_not_execute = True
+        #finder is essentially the list of targets. Vented or not doesn't matter from now on.
         finder = ventKnownlist if vent else knownlist
-        targets = runcheck("FILE",files,finder,path,only=only)
+        targets = runcheck("FILE",files,finder,path,only=only,keyword=keyword,name=strictName) #diagnostic and prediction
+        # warning user if predicted changes are a lot:
         if len(targets) >= 30:
             goOn = False
             while not goOn:
@@ -172,22 +190,27 @@ def organize(path,only,OneDir,keyword,strictName):
             print(GREEN+"done!"+RESET)
 
 
-def checkunwrapunit(i,absopath,finder):
+def checkunwrapunit(i,absopath,finder,keyword,name):
     hitGold = False
     for x in [f for f in os.listdir(os.path.join(absopath,i))]:
         if hitGold:
             break
         aix = os.path.join(absopath,i,x)
         if os.path.isdir(aix):
-            checkunwrapunit(x,os.path.join(absopath,i),finder)
+            checkunwrapunit(x,os.path.join(absopath,i),finder,keyword,name)
         elif os.path.isfile(aix):
             for z in finder.keys():
                 if aix.endswith(z) or z=="exec" and os.access(os.path.join(absopath,aix), os.X_OK):
+                    if keyword != "nil" or name != "nil":
+                        if keyword != "nil" and keyword not in aix:
+                            break
+                        if name != "nil" and Path(aix).stem != name:
+                            break
                     hitGold = True
                     break
         return hitGold
 
-def unwrapunit(i,absopath,finder):
+def unwrapunit(i,absopath,finder,keyword,name):
     for x in [f for f in os.listdir(os.path.join(absopath,i))]:
         aix = os.path.join(absopath,i,x)
         if os.path.isdir(aix):
@@ -206,7 +229,12 @@ def unwrapunit(i,absopath,finder):
                 #print(aix)
                 #print()
                 if aix.endswith(z) or z=="exec" and os.access(os.path.join(absopath,aix), os.X_OK):
-                    print("this")
+                    # print("this")
+                    if keyword != "nil" or name != "nil":
+                        if keyword != "nil" and keyword not in aix:
+                            break
+                        if name != "nil" and Path(aix).stem != name:
+                            break
                     number=2
                     fileExists = True if os.path.isfile(os.path.join(absopath,x)) else False
                     renamed = False
@@ -224,7 +252,7 @@ def unwrapunit(i,absopath,finder):
     
 
 
-def unwrap(path,only,deep,known,onlydir):
+def unwrap(path,only,deep,known,onlydir,keyword,name):
     absopath = os.path.abspath(path)
     do_not_execute = False
     if not os.path.isdir(path):
@@ -256,10 +284,10 @@ def unwrap(path,only,deep,known,onlydir):
                 print(YELLOW+"WARNING: "+RESET+f"couldn't find only-item '{only}'")
                 do_not_execute = True
         finder = ventKnownlist if vent else knownlist
-        targets = runcheck("DIR",dirs,finder,path,known,only,deep)
+        targets = runcheck("DIR",dirs,finder,path,known,only,deep,keyword=keyword,name=name)
         if len(targets) == 0:
             do_not_execute = True
-            print(RED+"ERROR:"+RESET+" No direcories matching specified criteria found!")
+            print(RED+"ERROR:"+RESET+" No directories matching specified criteria found!")
         if len(targets) >= 5:
             goOn = False
             while not goOn:
@@ -300,8 +328,8 @@ def unwrap(path,only,deep,known,onlydir):
                         do=True
                     if do:
                         if deep:
-                            unwrapunit(i,absopath,finder)
-                            unwrapunit(i,absopath,finder)
+                            unwrapunit(i,absopath,finder,keyword,name)
+                            unwrapunit(i,absopath,finder,keyword,name)
                         else:    
                             for x in [f for f in os.listdir(os.path.join(absopath,i)) if os.path.isfile(os.path.join(absopath,i, f))]:
                                 aix = os.path.join(absopath,i,x)
@@ -310,6 +338,11 @@ def unwrap(path,only,deep,known,onlydir):
                                         if aix.endswith(a):
                                             break
                                     else:
+                                        continue
+                                if keyword != "nil" or name != "nil":
+                                    if keyword != "nil" and keyword not in aix:
+                                        continue
+                                    if name != "nil" and Path(aix).stem != name:
                                         continue
                                 number=1
                                 fileExists = True if os.path.isfile(os.path.join(absopath,x)) else False

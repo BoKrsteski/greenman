@@ -61,6 +61,9 @@ def knownList(simple,check):
             print(f"{i} "+GREEN+"->"+BLUE+f" {u}"+RESET)
 
 def smile():
+
+    # perhaps ill have to find a better ascii smiley. This one isn't super format compatible
+
     print("\033[32m"+r"""
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣀⣀⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 ⠀⠀⠀⠀⠀⠀⠀⠀⢀⣠⣶⠾⠛⠛⠋⠉⠛⠛⠷⢶⣤⡀⠀⠀⠀⠀⠀⠀⠀⠀
@@ -111,8 +114,10 @@ p=subparsers.add_parser("unwrap",aliases=["u"], help="unwrap organized files bac
 p.add_argument("-p", "--path", type=str, default=".",help="the path to the directory that will be unwrapped")
 p.add_argument("-o","--only",type=str,default="all",help="'only' is used if you want to only unwrap certain files.")
 p.add_argument("-d","--deep", action="store_true")
-p.add_argument("-k","--known", action="store_true")
+p.add_argument("-K","--known", action="store_true")
 p.add_argument("-D","--onlydir",type=str,default="all",help="only unwraps dirs mentioned in here")
+p.add_argument("-k", "--keyword",type=str,default="nil",help="'keyword' is used if you want to only unwrap certain files by name. This searches if the name INCLUDES the given string.")
+p.add_argument("-n", "--name",type=str,default="nil",help="'name' is used if you want to only unwrap certain files by name. This searches if the name IS the given string. If it's any different, It'll be ignored.")
 p.set_defaults(func=unwrap)
 
 p=subparsers.add_parser("version", aliases = ["v","ver"],help="displays current version")
@@ -129,7 +134,7 @@ p.set_defaults(func = smile)
 
 args = parser.parse_args()
 
-commands = {"organize": ["path","only","onedir","keyword","name"],"o": ["path","only","onedir","keyword","name"],"help": "item","unwrap":["path","only","deep","known","onlydir"],"u":["path","only","deep","known","onlydir"],"kl":["simple","check"],"knownlist":["simple","check"],
+commands = {"organize": ["path","only","onedir","keyword","name"],"o": ["path","only","onedir","keyword","name"],"help": "item","unwrap":["path","only","deep","known","onlydir","keyword","name"],"u":["path","only","deep","known","onlydir","keyword","name"],"kl":["simple","check"],"knownlist":["simple","check"],
 "v": "init","ver": "init","version":"init","smile":None}
 if args.command in commands.keys():
     commandContents = commands.get(args.command)
