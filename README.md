@@ -41,6 +41,7 @@ The GUI version will also be available in the **releases** tab as an executable.
 ### `help`
 
 **Use case:**
+
 `help` is used to get help with certain commands or with greenman in general.
 
 **Arguments:**
