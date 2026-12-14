@@ -20,7 +20,7 @@ if len(knownlist) == 0:
     sys.exit(0)
 
 
-helpAliases = {"o": "organize","u":"unwrap","kl":"knownlist"}
+helpAliases = {"o": "organize","u":"unwrap","kl":"knownlist","v": "version", "ver":"version"}
 def GmanHelp(command):
     if command in helpDict.keys():
         print(helpDict.get(command))
@@ -114,7 +114,7 @@ p=subparsers.add_parser("unwrap",aliases=["u"], help="unwrap organized files bac
 p.add_argument("-p", "--path", type=str, default=".",help="the path to the directory that will be unwrapped")
 p.add_argument("-o","--only",type=str,default="all",help="'only' is used if you want to only unwrap certain files.")
 p.add_argument("-d","--deep", action="store_true")
-p.add_argument("-K","--known", action="store_true")
+p.add_argument("-K","--known", action="store_true") # TODO tell the people about this!
 p.add_argument("-D","--onlydir",type=str,default="all",help="only unwraps dirs mentioned in here")
 p.add_argument("-k", "--keyword",type=str,default="nil",help="'keyword' is used if you want to only unwrap certain files by name. This searches if the name INCLUDES the given string.")
 p.add_argument("-n", "--name",type=str,default="nil",help="'name' is used if you want to only unwrap certain files by name. This searches if the name IS the given string. If it's any different, It'll be ignored.")
