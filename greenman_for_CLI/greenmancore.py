@@ -15,6 +15,7 @@ import json
 # finding the knownlist:
 main_path = Path(__file__).resolve()
 knownlist_path = os.path.join(os.path.dirname(main_path)+"/data/knownlist.json")
+prefs_path = os.path.join(os.path.dirname(main_path)+"/data/prefs.json")
 
 # link embed creator. name is what will be seen.
 def mklink(url, Name=None):
@@ -33,6 +34,28 @@ if len(knownlist) == 0:
     print(RED+"ERROR:"+RESET+"'knownlist.json' is empty. please replace it!\n\nRedownload the .json from "+mklink("https://github.com/BoKrsteski/greenman/greenman_for_CLI/data/knownlist.json","the repo.")+f" Then, replace it. Find it here:\n{knownlist_path}")
     sys.exit(0)
 
+# trying to ping prefs.json
+try:
+    with open(prefs_path, "r") as f:
+        prefs = json.load(f)
+except FileNotFoundError:
+    print(RED+"ERROR:"+YELLOW+" 'prefs.json' could not be found!\n\n"+RESET+"please reinstall the .json from "+mklink("https://github.com/BoKrsteski/greenman/greenman_for_CLI/data/prefs.json","the repo.")+"\nThen execute the following command:\n\n"+BLUE+"LINUX:\n"+RESET+f"mv (path to json) {prefs_path}\n"+BLUE+"Windows CLI:\n"+RESET+f"move (path to json) {prefs_path}")
+    sys.exit(0)
+if len(knownlist) == 0:
+    print(RED+"ERROR:"+RESET+"'knownlist.json' is empty. please replace it!\n\nRedownload the .json from "+mklink("https://github.com/BoKrsteski/greenman/greenman_for_CLI/data/prefs.json","the repo.")+f" Then, replace it. Find it here:\n{prefs_path}")
+    sys.exit(0)
+
+# reading prefs
+
+AMOUNTWARN = True if prefs["amountWarn"] else False # because the value is a bool we can check with a ternary
+
+
+def setPref(list,pref):
+    with open(prefs_path, "r") as f:
+        prefs = json.load(f)
+    if list:
+        for i in prefs.keys():
+            print(f"{i}: {prefs.get(i)}")
 
 #functions as both a diagnostics and target amount prediction mechanism for for organizing and unrwrapping
 # TODO keyword and strctname prediction
@@ -113,7 +136,7 @@ def organize(path,only,OneDir,keyword,strictName):
         finder = ventKnownlist if vent else knownlist
         targets = runcheck("FILE",files,finder,path,only=only,keyword=keyword,name=strictName) #diagnostic and prediction
         # warning user if predicted changes are a lot:
-        if len(targets) >= 30:
+        if len(targets) >= 30 and AMOUNTWARN:
             goOn = False
             while not goOn:
                 confirm = input(YELLOW+"WARNING:"+RESET+" This action will organize "+BLUE+str(len(targets))+RESET+" files. Do you wish to continue [y/n]?\n")
@@ -288,7 +311,7 @@ def unwrap(path,only,deep,known,onlydir,keyword,name):
         if len(targets) == 0:
             do_not_execute = True
             print(RED+"ERROR:"+RESET+" No directories matching specified criteria found!")
-        if len(targets) >= 5:
+        if len(targets) >= 5 and AMOUNTWARN:
             goOn = False
             while not goOn:
                 confirm = input(YELLOW+"WARNING:"+RESET+" This action will unwrap "+BLUE+str(len(targets))+RESET+" directories. Do you wish to continue [y/n]?\n")

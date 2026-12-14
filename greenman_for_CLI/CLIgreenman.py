@@ -94,6 +94,13 @@ def ver(Isinit):
         print(GREEN+"Greenman successfully installed!"+RESET)
     print(BLUE+"Greenman is at " + VERSION +RESET)
 
+def str2bool(v):
+    if v.lower() in ('true', '1', 'yes'):
+        return True
+    if v.lower() in ('false', '0', 'no'):
+        return False
+    raise argparse.ArgumentTypeError(f'{RED}ERROR:{RESET} Expected true/false, got {v!r}')
+
 
 parser = argparse.ArgumentParser(prog='greenman')
 subparsers = parser.add_subparsers(dest='command', required=False)
@@ -132,10 +139,17 @@ p.set_defaults(func = knownList)
 p=subparsers.add_parser("smile",help="let greenman smile at you :)")
 p.set_defaults(func = smile)
 
+p=subparsers.add_parser("preference", aliases = ["pref","prefs"],help="change the preferences.")
+p.add_argument("-l","--list", action="store_true",help="list all prefs") 
+p.add_argument("name", nargs="?",help="set a preference") # TODO add to help
+p.add_argument('value', nargs='?', type=str2bool, help='true or false')
+p.set_defaults(func = checkPref) # TODO MAKE FUNCTION
+
+
 args = parser.parse_args()
 
 commands = {"organize": ["path","only","onedir","keyword","name"],"o": ["path","only","onedir","keyword","name"],"help": "item","unwrap":["path","only","deep","known","onlydir","keyword","name"],"u":["path","only","deep","known","onlydir","keyword","name"],"kl":["simple","check"],"knownlist":["simple","check"],
-"v": "init","ver": "init","version":"init","smile":None}
+"v": "init","ver": "init","version":"init","smile":None,"preference":["list","name","value"],"pref":["list","name","value"],"prefs":["list","name","value"]}
 if args.command in commands.keys():
     commandContents = commands.get(args.command)
     params = False
