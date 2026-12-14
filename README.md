@@ -41,7 +41,7 @@ The GUI version will also be available in the **releases** tab as an executable.
 ### `help`
 
 **Use case:**
-`help` is used to get help with certain commands or with greenman in general, though it is not yet very thorough. Additions will come soon. For now rely on the `README`.
+`help` is used to get help with certain commands or with greenman in general.
 
 **Arguments:**
 
