@@ -39,7 +39,7 @@ def GmanHelp(command):
 
 
 def checkPref(list,name,value):
-    if name in ["default","defaults","def"]:
+    if name in ["default","defaults","def","reset"]:
         if value is not None:
             print(f"{RED}ERROR:{RESET} default takes no args!")
         else:
