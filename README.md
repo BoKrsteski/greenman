@@ -212,3 +212,53 @@ greenman v
 ```
 ---
 
+
+### `preference` / `pref` / `prefs`
+
+**Use case:**
+
+displays and modifies preferences, which are settings dictating how greenman operates
+
+**Arguments:**
+
+| Flag | Description |
+|------|-------------|
+| `-l` / `list` | lists all current preferences and their values. You can also just use `prefs` without any further arguments to view the list |
+| `name` + `value` | set a pref (referred to with `name`) to the provided `value` (must be the correct variable-type!)|
+| `default` / `defaults` / `def` / `defs` / `reset` | Reset all prefs to default values|
+
+**Example:**
+
+list all preferences
+
+```
+greenman pref list
+```
+
+or just
+
+
+```
+greenman pref
+
+```
+
+---
+
+set the `amountwarning` preference to False
+
+
+```
+greenman pref amountwarning False
+```
+
+---
+
+reset all prefs to default values
+
+```
+greenman pref default
+```
+
+---
+
