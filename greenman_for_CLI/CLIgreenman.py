@@ -37,6 +37,11 @@ def GmanHelp(command):
     else:
         print(YELLOW+"unknown command: "+RESET+command)
 
+
+def checkPref(list,name,value):
+    newvalue = str2bool(value) if name is not None and value is not None else None
+    setPref(list,name,newvalue)
+
 def knownList(simple,check):
     if check:
         dirs = [f for f in os.listdir(".") if os.path.isdir(os.path.join(".",f))]
@@ -95,6 +100,7 @@ def ver(Isinit):
     print(BLUE+"Greenman is at " + VERSION +RESET)
 
 def str2bool(v):
+    v = str(v)
     if v.lower() in ('true', '1', 'yes'):
         return True
     if v.lower() in ('false', '0', 'no'):

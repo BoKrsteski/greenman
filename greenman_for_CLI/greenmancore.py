@@ -46,16 +46,26 @@ if len(knownlist) == 0:
     sys.exit(0)
 
 # reading prefs
+def readPrefs():
+    AMOUNTWARN = True if prefs["amountwarn"] else False # because the value is a bool we can check with a ternary
+readPrefs()
 
-AMOUNTWARN = True if prefs["amountWarn"] else False # because the value is a bool we can check with a ternary
-
-
-def setPref(list,pref):
+def setPref(list,pref,value):
     with open(prefs_path, "r") as f:
         prefs = json.load(f)
     if list:
         for i in prefs.keys():
             print(f"{i}: {prefs.get(i)}")
+    elif pref != "nil":
+        if pref.lower() in prefs.keys():
+            prefs[pref]= value
+            with open(prefs_path,"w") as f:
+                json.dump(prefs,f,indent=2)
+            print(f"Preference {BLUE}{pref}{RESET} set to {RED}{value}{RESET}")
+            readPrefs()
+        else:
+            print(f"{RED}ERROR:{RESET} Unknown preference: '{BLUE}{pref}{RESET}'")
+
 
 #functions as both a diagnostics and target amount prediction mechanism for for organizing and unrwrapping
 # TODO keyword and strctname prediction
