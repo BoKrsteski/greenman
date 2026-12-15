@@ -3,7 +3,7 @@
     "value": true,
     "type": "bool",
     "default": true,
-    "description": "warn user when a certain amount for unwrapping/organizing is targeted."
+    "description": "warn user when a certain amount of dirs/files for unwrapping/organizing is targeted."
   },
   "threshold_files": {
     "value": 30,
@@ -15,7 +15,7 @@
     "value": 5,
     "type": "int",
     "default": 5,
-    "description": "the threshold of files until the user receives a warning before they unwrap directories. (disabled when amountwarn is False)"
+    "description": "the threshold of dirs until the user receives a warning before they unwrap directories. (disabled when amountwarn is False)"
   },
   "verbosity": {
     "value": false,

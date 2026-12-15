@@ -57,10 +57,7 @@ def readPrefs():
     if len(knownlist) == 0:
         print(RED+"ERROR:"+RESET+"'knownlist.json' is empty. please replace it!\n\nRedownload the .json from "+mklink("https://github.com/BoKrsteski/greenman/greenman_for_CLI/data/prefs.json","the repo.")+f" Then, replace it. Find it here:\n{prefs_path}")
         sys.exit(0)
-    global AMOUNTWARN
-    global FILETHRESHOLD
-    global DIRTHRESHOLD
-    global VERBOSITY    
+    global AMOUNTWARN,FILETHRESHOLD,DIRTHRESHOLD,VERBOSITY    
     z = lambda x: prefs[x]["value"]
     AMOUNTWARN = z("amountwarn")
     FILETHRESHOLD =z("threshold_files")
