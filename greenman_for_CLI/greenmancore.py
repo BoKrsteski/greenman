@@ -10,7 +10,6 @@ import json
 # GREENMAN!
 
 
-
 # finding the knownlist:
 main_path = Path(__file__).resolve()
 knownlist_path = os.path.join(os.path.dirname(main_path)+"/data/knownlist.json")
@@ -20,7 +19,18 @@ prefs_path = os.path.join(os.path.dirname(main_path)+"/data/prefs.json")
 def mklink(url, Name=None):
     if Name is None:
         Name = url
-    return f'\033]8;;{url}\033\\{Name}\033]8;;\033\\'
+    return f"\033]8;;{url}\033\\{Name}\033]8;;\033\\"
+
+# convert a str to bool. used for prefs
+def str2bool(v):
+    v = str(v)
+    if v.lower() in ("true", "1"):
+        return True
+    if v.lower() in ("false", "0"):
+        return False
+    print(f"{RED}ERROR:{RESET} Expected true/false, got {v!r}")
+    sys.exit(0)
+
 
 # trying to ping the knownlist
 try:
@@ -48,20 +58,40 @@ def readPrefs():
         print(RED+"ERROR:"+RESET+"'knownlist.json' is empty. please replace it!\n\nRedownload the .json from "+mklink("https://github.com/BoKrsteski/greenman/greenman_for_CLI/data/prefs.json","the repo.")+f" Then, replace it. Find it here:\n{prefs_path}")
         sys.exit(0)
     global AMOUNTWARN
+    global FILETHRESHOLD
+    global DIRTHRESHOLD
+    global VERBOSITY    
     z = lambda x: prefs[x]["value"]
-    AMOUNTWARN = True if z("amountwarn") else False # because the value is a bool we can check with a ternary
+    AMOUNTWARN = z("amountwarn")
+    FILETHRESHOLD =z("threshold_files")
+    DIRTHRESHOLD =z("threshold_dirs")
+    VERBOSITY = z("verbosity")
 
 readPrefs()
 
 def setPref(list,pref,value):
     with open(prefs_path, "r") as f:
         prefs = json.load(f)
-    if list:
-        for i in prefs.keys():
-            print(f"{i}: {prefs.get(i)["value"]}")
-    elif pref != "nil":
+    if pref != "nil" and pref is not None and value is not None:
         if pref.lower() in prefs.keys():
-            prefs[pref]["value"]=value 
+            if prefs[pref]["type"] == "bool":
+                newvalue = str2bool(value)
+            elif prefs[pref]["type"] == "str":
+                newvalue=value
+            elif prefs[pref]["type"] == "int":
+                newvalue=int(value)
+        else:
+            pint(f"{RED}ERROR:{RESET} '{BLUE}{pref.lower()}{RESET}' is not a preference.")
+            sys.exit(0)
+    else:
+        list = True
+    if list:
+        print() # for that sweet linebreak
+        for i in prefs.keys():
+            print(f"{YELLOW}{i}: {BLUE}{prefs.get(i)["value"]}{RESET}\n{SUBTLEGRAY}type: {GREEN}{prefs.get(i)["type"]}\n{SUBTLEGRAY}Default: {RED}{prefs.get(i)["default"]}\n{SUBTLEGRAY}Description: {RESET}{prefs.get(i)["description"]}\n")
+    else:
+        if pref.lower() in prefs.keys():
+            prefs[pref]["value"]=newvalue
             with open(prefs_path,"w") as f:
                 json.dump(prefs,f,indent=2)
             print(f"Preference {BLUE}{pref}{RESET} set to {RED}{value}{RESET}")
@@ -79,12 +109,18 @@ def resetPrefs():
     print("succesfully reset preferences to default values!")
 
 
-#functions as both a diagnostics and target amount prediction mechanism for for organizing and unrwrapping
+def verb(msg):
+    if VERBOSITY:
+        print(msg)
 
+
+#functions as both a diagnostics and target amount prediction mechanism for for organizing and unrwrapping
 def runcheck(mode,items,finder,absopath,known = False,only = "all",deep = False,keyword="nil",name="nil"):
+    verb("commencing runcheck...")
     targets = []
     if mode == "FILE":
         for i in items:
+            verb(f"item: {i}")
             for x in finder.keys():
                 if x == "exec" and os.access(os.path.join(absopath,i), os.X_OK):
                     carryOn = True
@@ -103,7 +139,7 @@ def runcheck(mode,items,finder,absopath,known = False,only = "all",deep = False,
                     break
     else:
         for i in items:
-            #print("item:",i)
+            verb(f"item: {i}")
             if known or only != "all":
                 do = True if i == finder.get(u) else False
             else:
@@ -129,14 +165,16 @@ def runcheck(mode,items,finder,absopath,known = False,only = "all",deep = False,
                         # print(i)
                         break
                     
-
+    verb(f"runcheck finished! Found {len(targets)} targets.")
     return targets
 
 
 def organize(path,only,OneDir,keyword,strictName):
+    verb("commencing organization...")
     if not os.path.isdir(path):
         print(RED+"FATAL:"+RESET+" target isn't a directory!")
     else:
+        verb("compiling targets...")
         files = [f for f in os.listdir(path) if os.path.isfile(os.path.join(path, f))]
         ventKnownlist = {}
         vent = False
@@ -156,9 +194,12 @@ def organize(path,only,OneDir,keyword,strictName):
                 do_not_execute = True
         #finder is essentially the list of targets. Vented or not doesn't matter from now on.
         finder = ventKnownlist if vent else knownlist
+        verb("initializing predictions and diagnostics...")
         targets = runcheck("FILE",files,finder,path,only=only,keyword=keyword,name=strictName) #diagnostic and prediction
+        verb("targets compiled!")
         # warning user if predicted changes are a lot:
-        if len(targets) >= 30 and AMOUNTWARN:
+        verb(f"checking AMOUNTWARN: {AMOUNTWARN} and FILETHRESHOLD: {FILETHRESHOLD}")
+        if len(targets) >= FILETHRESHOLD and AMOUNTWARN:
             goOn = False
             while not goOn:
                 confirm = input(YELLOW+"WARNING:"+RESET+" This action will organize "+BLUE+str(len(targets))+RESET+" files. Do you wish to continue [y/n]?\n")
@@ -173,11 +214,13 @@ def organize(path,only,OneDir,keyword,strictName):
                     print(RED+"invalid input!"+RESET)
         if not do_not_execute:
             loc = "current dir" if path =="." else path
+            verb(f"location: {loc}")
             if vent:
                 print(f"only organizing {GREEN+str(len(targets))+RESET}" + BLUE+ " , ".join(ventKnownlist.keys()) + RESET+f" files {"including "+BLUE+f"'{keyword}' "+RESET if keyword != "nil" else ""}{f"named "+BLUE+f"'{strictName}' "+RESET if strictName != "nil" else ""}in " +BLUE+ loc + RESET+"...")
             else:
                 print(f"organizing {BLUE+str(len(targets))+RESET} files {f"including "+BLUE+f"'{keyword}' "+RESET if keyword != "nil" else ""}{"named "+BLUE+f"'{strictName}' "+RESET if strictName != "nil" else ""}in "+BLUE+f"{loc}"+RESET+"...")
             curCyc = 0
+            verb("initializing organizing...")
             for i in files:
                 curCyc += 1
                 fileamt = len(targets) if len(targets) != 0 else len(files)
@@ -236,6 +279,7 @@ def organize(path,only,OneDir,keyword,strictName):
 
 
 def checkunwrapunit(i,absopath,finder,keyword,name):
+    verb("diving deeper...")
     hitGold = False
     for x in [f for f in os.listdir(os.path.join(absopath,i))]:
         if hitGold:
@@ -252,6 +296,7 @@ def checkunwrapunit(i,absopath,finder,keyword,name):
                         if name != "nil" and Path(aix).stem != name:
                             break
                     hitGold = True
+                    verb(f"hit gold in {x}!")
                     break
         return hitGold
 
@@ -298,11 +343,13 @@ def unwrapunit(i,absopath,finder,keyword,name):
 
 
 def unwrap(path,only,deep,known,onlydir,keyword,name):
+    verb("commencing unwrap...")
     absopath = os.path.abspath(path)
     do_not_execute = False
     if not os.path.isdir(path):
         print(RED+"FATAL:"+RESET+" target isn't a directory!")
     else:
+        verb("compiling targets...")
         firstOnlydir=onlydir.replace("/","").split(",")
         onlydir =onlydir.split(",")
         dirs = [f for f in os.listdir(path) if os.path.isdir(os.path.join(path, f))] if onlydir[0] == "all" and len(onlydir) == 1 else [f for f in os.listdir(path) if os.path.isdir(os.path.join(path, f)) and f in firstOnlydir]
@@ -329,11 +376,14 @@ def unwrap(path,only,deep,known,onlydir,keyword,name):
                 print(YELLOW+"WARNING: "+RESET+f"couldn't find only-item '{only}'")
                 do_not_execute = True
         finder = ventKnownlist if vent else knownlist
+        verb("initializing predictions...")
         targets = runcheck("DIR",dirs,finder,path,known,only,deep,keyword=keyword,name=name)
+        verb("targets compiled!")
         if len(targets) == 0:
             do_not_execute = True
             print(RED+"ERROR:"+RESET+" No directories matching specified criteria found!")
-        if len(targets) >= 5 and AMOUNTWARN:
+        verb(f"checking AMOUNTWARN: {AMOUNTWARN} and DIRTHRESHOLD: {DIRTHRESHOLD}")
+        if len(targets) >= DIRTHRESHOLD and AMOUNTWARN:
             goOn = False
             while not goOn:
                 confirm = input(YELLOW+"WARNING:"+RESET+" This action will unwrap "+BLUE+str(len(targets))+RESET+" directories. Do you wish to continue [y/n]?\n")
@@ -357,6 +407,7 @@ def unwrap(path,only,deep,known,onlydir,keyword,name):
             else:
                 print(f"unwrapping {BLUE+loc+RESET}...")
             curCyc = 0
+            verb("initializing unwrapping...")
             for i in dirs:
                 curCyc += 1
                 diramt = len(targets)

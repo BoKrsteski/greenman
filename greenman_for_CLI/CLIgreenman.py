@@ -59,9 +59,7 @@ def checkPref(list,name,value):
             if not do_not_execute:
                 resetPrefs()
     else:
-        newvalue = str2bool(value) if name is not None and value is not None else None
-        list = list if newvalue is not None else True
-        setPref(list,name,newvalue)
+        setPref(list,name,value)
 
 def knownList(simple,check):
     if check:
@@ -120,13 +118,6 @@ def ver(Isinit):
         print(GREEN+"Greenman successfully installed!"+RESET)
     print(BLUE+"Greenman is at " + VERSION +RESET)
 
-def str2bool(v):
-    v = str(v)
-    if v.lower() in ('true', '1', 'yes'):
-        return True
-    if v.lower() in ('false', '0', 'no'):
-        return False
-    raise argparse.ArgumentTypeError(f'{RED}ERROR:{RESET} Expected true/false, got {v!r}')
 
 
 parser = argparse.ArgumentParser(prog='greenman')
@@ -169,7 +160,7 @@ p.set_defaults(func = smile)
 p=subparsers.add_parser("preference", aliases = ["pref","prefs","preferences"],help="change the preferences.")
 p.add_argument("-l","--list", action="store_true",help="list all prefs") 
 p.add_argument("name", nargs="?",help="set a preference") # TODO add to help
-p.add_argument('value', nargs='?', type=str2bool, help='true or false')
+p.add_argument('value', nargs='?', help='true or false')
 p.set_defaults(func = checkPref) # TODO MAKE FUNCTION
 
 
