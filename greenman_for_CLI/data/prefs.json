@@ -1,3 +1,6 @@
 {
-  "amountwarn": true
+  "amountwarn": {
+    "value": true,
+    "default": true
+  }
 }

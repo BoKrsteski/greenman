@@ -47,7 +47,9 @@ if len(knownlist) == 0:
 
 # reading prefs
 def readPrefs():
-    AMOUNTWARN = True if prefs["amountwarn"] else False # because the value is a bool we can check with a ternary
+    global AMOUNTWARN
+    AMOUNTWARN = True if prefs["amountwarn"]["value"] else False # because the value is a bool we can check with a ternary
+
 readPrefs()
 
 def setPref(list,pref,value):
@@ -55,16 +57,25 @@ def setPref(list,pref,value):
         prefs = json.load(f)
     if list:
         for i in prefs.keys():
-            print(f"{i}: {prefs.get(i)}")
+            print(f"{i}: {prefs.get(i)["value"]}")
     elif pref != "nil":
         if pref.lower() in prefs.keys():
-            prefs[pref]= value
+            prefs[pref]["value"]=value 
             with open(prefs_path,"w") as f:
                 json.dump(prefs,f,indent=2)
             print(f"Preference {BLUE}{pref}{RESET} set to {RED}{value}{RESET}")
             readPrefs()
         else:
             print(f"{RED}ERROR:{RESET} Unknown preference: '{BLUE}{pref}{RESET}'")
+
+def resetPrefs():
+    with open(prefs_path,"r") as f:
+        prefs = json.load(f)
+    for i in prefs.keys():
+        prefs[i]["value"] =  prefs[i]["default"]
+    with open(prefs_path,"w") as f:
+        json.dump(prefs,f,indent=2)
+    print("succesfully reset preferences to default values!")
 
 
 #functions as both a diagnostics and target amount prediction mechanism for for organizing and unrwrapping

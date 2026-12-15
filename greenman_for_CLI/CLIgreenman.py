@@ -39,8 +39,29 @@ def GmanHelp(command):
 
 
 def checkPref(list,name,value):
-    newvalue = str2bool(value) if name is not None and value is not None else None
-    setPref(list,name,newvalue)
+    if name in ["default","defaults","def"]:
+        if value is not None:
+            print(f"{RED}ERROR:{RESET} default takes no args!")
+        else:
+            do_not_execute = False
+            goOn=False
+            while not goOn:
+                confirm = input(YELLOW+"WARNING:"+RESET+" This action will reset "+BLUE+"all"+RESET+" your preferences. Do you wish to continue [y/n]?\n")
+                if confirm =="n":
+                        do_not_execute == True
+                        print(RED+"aborted."+RESET)
+                        goOn = True
+                        do_not_execute = True
+                elif confirm =="y":
+                    goOn =True
+                else:
+                    print(RED+"invalid input!"+RESET)
+            if not do_not_execute:
+                resetPrefs()
+    else:
+        newvalue = str2bool(value) if name is not None and value is not None else None
+        list = list if newvalue is not None else True
+        setPref(list,name,newvalue)
 
 def knownList(simple,check):
     if check:
@@ -145,7 +166,7 @@ p.set_defaults(func = knownList)
 p=subparsers.add_parser("smile",help="let greenman smile at you :)")
 p.set_defaults(func = smile)
 
-p=subparsers.add_parser("preference", aliases = ["pref","prefs"],help="change the preferences.")
+p=subparsers.add_parser("preference", aliases = ["pref","prefs","preferences"],help="change the preferences.")
 p.add_argument("-l","--list", action="store_true",help="list all prefs") 
 p.add_argument("name", nargs="?",help="set a preference") # TODO add to help
 p.add_argument('value', nargs='?', type=str2bool, help='true or false')
@@ -155,7 +176,7 @@ p.set_defaults(func = checkPref) # TODO MAKE FUNCTION
 args = parser.parse_args()
 
 commands = {"organize": ["path","only","onedir","keyword","name"],"o": ["path","only","onedir","keyword","name"],"help": "item","unwrap":["path","only","deep","known","onlydir","keyword","name"],"u":["path","only","deep","known","onlydir","keyword","name"],"kl":["simple","check"],"knownlist":["simple","check"],
-"v": "init","ver": "init","version":"init","smile":None,"preference":["list","name","value"],"pref":["list","name","value"],"prefs":["list","name","value"]}
+"v": "init","ver": "init","version":"init","smile":None,"preference":["list","name","value"],"pref":["list","name","value"],"prefs":["list","name","value"],"preferences":["list","name","value"]}
 if args.command in commands.keys():
     commandContents = commands.get(args.command)
     params = False
