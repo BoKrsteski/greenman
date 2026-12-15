@@ -10,7 +10,6 @@ import json
 # GREENMAN!
 
 
-# TODO keyword/strictname args for unwrapping
 
 # finding the knownlist:
 main_path = Path(__file__).resolve()
@@ -34,21 +33,23 @@ if len(knownlist) == 0:
     print(RED+"ERROR:"+RESET+"'knownlist.json' is empty. please replace it!\n\nRedownload the .json from "+mklink("https://github.com/BoKrsteski/greenman/greenman_for_CLI/data/knownlist.json","the repo.")+f" Then, replace it. Find it here:\n{knownlist_path}")
     sys.exit(0)
 
-# trying to ping prefs.json
-try:
-    with open(prefs_path, "r") as f:
-        prefs = json.load(f)
-except FileNotFoundError:
-    print(RED+"ERROR:"+YELLOW+" 'prefs.json' could not be found!\n\n"+RESET+"please reinstall the .json from "+mklink("https://github.com/BoKrsteski/greenman/greenman_for_CLI/data/prefs.json","the repo.")+"\nThen execute the following command:\n\n"+BLUE+"LINUX:\n"+RESET+f"mv (path to json) {prefs_path}\n"+BLUE+"Windows CLI:\n"+RESET+f"move (path to json) {prefs_path}")
-    sys.exit(0)
-if len(knownlist) == 0:
-    print(RED+"ERROR:"+RESET+"'knownlist.json' is empty. please replace it!\n\nRedownload the .json from "+mklink("https://github.com/BoKrsteski/greenman/greenman_for_CLI/data/prefs.json","the repo.")+f" Then, replace it. Find it here:\n{prefs_path}")
-    sys.exit(0)
+
 
 # reading prefs
 def readPrefs():
+    # trying to ping prefs.json
+    try:
+        with open(prefs_path, "r") as f:
+            prefs = json.load(f)
+    except FileNotFoundError:
+        print(RED+"ERROR:"+YELLOW+" 'prefs.json' could not be found!\n\n"+RESET+"please reinstall the .json from "+mklink("https://github.com/BoKrsteski/greenman/greenman_for_CLI/data/prefs.json","the repo.")+"\nThen execute the following command:\n\n"+BLUE+"LINUX:\n"+RESET+f"mv (path to json) {prefs_path}\n"+BLUE+"Windows CLI:\n"+RESET+f"move (path to json) {prefs_path}")
+        sys.exit(0)
+    if len(knownlist) == 0:
+        print(RED+"ERROR:"+RESET+"'knownlist.json' is empty. please replace it!\n\nRedownload the .json from "+mklink("https://github.com/BoKrsteski/greenman/greenman_for_CLI/data/prefs.json","the repo.")+f" Then, replace it. Find it here:\n{prefs_path}")
+        sys.exit(0)
     global AMOUNTWARN
-    AMOUNTWARN = True if prefs["amountwarn"]["value"] else False # because the value is a bool we can check with a ternary
+    z = lambda x: prefs[x]["value"]
+    AMOUNTWARN = True if z("amountwarn") else False # because the value is a bool we can check with a ternary
 
 readPrefs()
 
@@ -79,7 +80,7 @@ def resetPrefs():
 
 
 #functions as both a diagnostics and target amount prediction mechanism for for organizing and unrwrapping
-# TODO keyword and strctname prediction
+
 def runcheck(mode,items,finder,absopath,known = False,only = "all",deep = False,keyword="nil",name="nil"):
     targets = []
     if mode == "FILE":
