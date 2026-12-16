@@ -215,25 +215,26 @@ def organize(path,only,OneDir,keyword,strictName):
         verb("targets compiled!")
         # warning user if predicted changes are a lot:
         verb(f"checking PREVIEW: {PREVIEW}")
-        if PREVIEW:
-            print(YELLOW+"\nThe following changes will be made:\n"+RESET)
-            for i in targets:
-                print(f"{i}{SUBTLEGRAY} -> {BLUE}{dirsForTargets[targets.index(i)]}{RESET}")
-            goOn = False
-            while not goOn:
-                confirm=input("\nDo you wish to continue [y/n]?\n")
-                if confirm =="n":
-                    do_not_execute == True
-                    print(RED+"aborted."+RESET)
-                    goOn = True
-                    do_not_execute = True
-                elif confirm =="y":
-                    goOn =True
-                else:
-                    print(RED+"invalid input!"+RESET)
         verb(f"checking AMOUNTWARN: {AMOUNTWARN} and FILETHRESHOLD: {FILETHRESHOLD}")
         if not do_not_execute:
-            if len(targets) >= FILETHRESHOLD and AMOUNTWARN:
+            if PREVIEW:
+                print(YELLOW+"\nThe following changes will be made:\n"+RESET)
+                for i in targets:
+                    print(f"{i}{SUBTLEGRAY} -> {BLUE}{dirsForTargets[targets.index(i)]}{RESET}")
+                goOn = False
+                while not goOn:
+                    confirm=input("\nDo you wish to continue [y/n]?\n")
+                    if confirm =="n":
+                        do_not_execute == True
+                        print(RED+"aborted."+RESET)
+                        goOn = True
+                        do_not_execute = True
+                    elif confirm =="y":
+                        goOn =True
+                    else:
+                        print(RED+"invalid input!"+RESET)
+                    verb("AMOUNTWARN and FILETHRESHOLD ignored regardless because PREVIEW is True.")
+            elif len(targets) >= FILETHRESHOLD and AMOUNTWARN:
                 goOn = False
                 while not goOn:
                     confirm = input(YELLOW+"WARNING:"+RESET+" This action will organize "+BLUE+str(len(targets))+RESET+" files. Do you wish to continue [y/n]?\n")
@@ -254,7 +255,7 @@ def organize(path,only,OneDir,keyword,strictName):
             else:
                 print(f"organizing {BLUE+str(len(targets))+RESET} files {f"including "+BLUE+f"'{keyword}' "+RESET if keyword != "nil" else ""}{"named "+BLUE+f"'{strictName}' "+RESET if strictName != "nil" else ""}in "+BLUE+f"{loc}"+RESET+"...")
             curCyc = 0
-            verb("initializing organizing...")
+            verb("initializing organizing functions...")
             for i in files:
                 curCyc += 1
                 fileamt = len(targets) if len(targets) != 0 else len(files)
