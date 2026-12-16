@@ -10,6 +10,14 @@ import json
 # GREENMAN!
 
 
+# ----------
+# todos:
+
+# TODO add PREVIEW for unwrap
+
+# ----------
+
+
 # finding the knownlist:
 main_path = Path(__file__).resolve()
 knownlist_path = os.path.join(os.path.dirname(main_path)+"/data/knownlist.json")
@@ -120,38 +128,32 @@ def runcheck(mode,items,finder,absopath,known = False,only = "all",deep = False,
         global dirsForTargets
         dirsForTargets = []
         for i in items:
+            print(i)
+            print(Path(i).stem)
+            print(name)
             verb(f"item: {i}")
-            for x in finder.keys():
-                if x == "exec" and os.access(os.path.join(absopath,i), os.X_OK):
-                    carryOn = True
-                    for a in knownlist.keys():
-                        if i.endswith(a):
-                            carryOn = False
-                            break
-                    if keyword != "nil" and keyword not in aix:
-                        break
-                    if name != "nil" and Path(aix).stem != name:
-                        break
-                    if carryOn:
-                        if name:
-                            dirsForTargets.append(name)
-                        elif keyword:
-                            dirsForTargets.append(keyword)
-                        elif x == "exec":
-                            dirsForTargets.append("executables")
+            if name != "nil" and Path(i).stem == name or i == name:
+                dirsForTargets.append(name)
+                targets.append(i)
+            elif keyword != "nil" and keyword in i:
+                dirsForTargets.append(keyword)
+                targets.append(i)
+            elif name =="nil" and keyword == "nil":
+                for x in finder.keys():
+                    if x == "exec" and os.access(os.path.join(absopath,i), os.X_OK):
+                        carryOn = True
+                        for a in knownlist.keys():
+                            if i.endswith(a):
+                                carryOn = False
+                                break
+                        if carryOn:
+                            if x == "exec":
+                                dirsForTargets.append("executables")
+                                targets.append(i)
+                    elif i.endswith(x):
+                        dirsForTargets.append(finder.get(x))
                         targets.append(i)
-                elif name != "nil" and Path(aix).stem == name:
-                    dirsForTargets.append(name)
-                    targets.append(i)
-                    break
-                elif keyword != "nil" and keyword in aix:
-                    dirsForTargets.append(keyword)
-                    targets.append(i)
-                    break
-                elif i.endswith(x):
-                    dirsForTargets.append(finder.get(x))
-                    targets.append(i)
-                    break
+                        break
                 
     else:
         for i in items:
@@ -175,7 +177,7 @@ def runcheck(mode,items,finder,absopath,known = False,only = "all",deep = False,
                                 continue
                         if keyword != "nil" and keyword not in aix:
                             continue
-                        if name != "nil" and Path(aix).stem != name:
+                        if name != "nil" and Path(aix).stem != name and aix != name:
                             continue
                         targets.append(i) # nly touches dirs and sees if it contains a target, then reports back. One suffices.
                         # print(i)
@@ -257,8 +259,8 @@ def organize(path,only,OneDir,keyword,strictName):
             curCyc = 0
             verb("initializing organizing functions...")
             for i in files:
-                curCyc += 1
                 fileamt = len(targets) if len(targets) != 0 else len(files)
+                curCyc = curCyc +1 if curCyc != fileamt else curCyc
                 progress = math.floor(curCyc/len(files)*30)
                 remainder = 30 - progress
                 prprint=progress-1 if progress != 30 else progress
@@ -283,7 +285,7 @@ def organize(path,only,OneDir,keyword,strictName):
                             ), exist_ok=True)
                                 os.rename(os.path.join(path,i), os.path.join(path,keyword
                             ,i))
-                            elif Path(i).stem == strictName:
+                            elif Path(i).stem == strictName or i == strictName:
                                 os.makedirs(os.path.join(path,strictName), exist_ok=True)
                                 os.rename(os.path.join(path,i), os.path.join(path,strictName,i))
                             elif onedirisFalse:
@@ -328,7 +330,7 @@ def checkunwrapunit(i,absopath,finder,keyword,name):
                     if keyword != "nil" or name != "nil":
                         if keyword != "nil" and keyword not in aix:
                             break
-                        if name != "nil" and Path(aix).stem != name:
+                        if name != "nil" and Path(aix).stem != name and aix != name:
                             break
                     hitGold = True
                     verb(f"hit gold in {x}!")
@@ -358,7 +360,7 @@ def unwrapunit(i,absopath,finder,keyword,name):
                     if keyword != "nil" or name != "nil":
                         if keyword != "nil" and keyword not in aix:
                             break
-                        if name != "nil" and Path(aix).stem != name:
+                        if name != "nil" and Path(aix).stem != name and aix != name:
                             break
                     number=2
                     fileExists = True if os.path.isfile(os.path.join(absopath,x)) else False
@@ -417,20 +419,41 @@ def unwrap(path,only,deep,known,onlydir,keyword,name):
         if len(targets) == 0:
             do_not_execute = True
             print(RED+"ERROR:"+RESET+" No directories matching specified criteria found!")
-        verb(f"checking AMOUNTWARN: {AMOUNTWARN} and DIRTHRESHOLD: {DIRTHRESHOLD}")
-        if len(targets) >= DIRTHRESHOLD and AMOUNTWARN:
-            goOn = False
-            while not goOn:
-                confirm = input(YELLOW+"WARNING:"+RESET+" This action will unwrap "+BLUE+str(len(targets))+RESET+" directories. Do you wish to continue [y/n]?\n")
-                if confirm =="n":
-                    do_not_execute == True
-                    print(RED+"aborted."+RESET)
-                    goOn = True
-                    do_not_execute = True
-                elif confirm =="y":
-                    goOn =True
-                else:
-                    print(RED+"invalid input!"+RESET)
+        if not do_not_execute:
+            verb(f"checking PREVIEW: {PREVIEW}")
+            verb(f"checking AMOUNTWARN: {AMOUNTWARN} and DIRTHRESHOLD: {DIRTHRESHOLD}")
+            if PREVIEW:
+                print(YELLOW+"\nThe following directories will be affected:\n"+RESET)
+                trigger = True
+                for i in targets:
+                    print(f"{SUBTLEGRAY if trigger else RESET}{i}{RESET}")
+                    trigger = not trigger
+                goOn = False
+                while not goOn:
+                    confirm=input("\nDo you wish to continue [y/n]?\n")
+                    if confirm =="n":
+                        do_not_execute == True
+                        print(RED+"aborted."+RESET)
+                        goOn = True
+                        do_not_execute = True
+                    elif confirm =="y":
+                        goOn =True
+                    else:
+                        print(RED+"invalid input!"+RESET)
+                verb("AMOUNTWARN and FILETHRESHOLD ignored regardless because PREVIEW is True.")
+            elif len(targets) >= DIRTHRESHOLD and AMOUNTWARN:
+                goOn = False
+                while not goOn:
+                    confirm = input(YELLOW+"WARNING:"+RESET+" This action will unwrap "+BLUE+str(len(targets))+RESET+" directories. Do you wish to continue [y/n]?\n")
+                    if confirm =="n":
+                        do_not_execute == True
+                        print(RED+"aborted."+RESET)
+                        goOn = True
+                        do_not_execute = True
+                    elif confirm =="y":
+                        goOn =True
+                    else:
+                        print(RED+"invalid input!"+RESET)
         if not do_not_execute:
             loc = "current dir" if path =="." else path
             if vent:
@@ -473,7 +496,7 @@ def unwrap(path,only,deep,known,onlydir,keyword,name):
                                 if keyword != "nil" or name != "nil":
                                     if keyword != "nil" and keyword not in aix:
                                         continue
-                                    if name != "nil" and Path(aix).stem != name:
+                                    if name != "nil" and Path(aix).stem != name and aix != name:
                                         continue
                                 number=1
                                 fileExists = True if os.path.isfile(os.path.join(absopath,x)) else False
