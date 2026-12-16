@@ -57,12 +57,13 @@ def readPrefs():
     if len(knownlist) == 0:
         print(RED+"ERROR:"+RESET+"'knownlist.json' is empty. please replace it!\n\nRedownload the .json from "+mklink("https://github.com/BoKrsteski/greenman/greenman_for_CLI/data/prefs.json","the repo.")+f" Then, replace it. Find it here:\n{prefs_path}")
         sys.exit(0)
-    global AMOUNTWARN,FILETHRESHOLD,DIRTHRESHOLD,VERBOSITY    
+    global AMOUNTWARN,FILETHRESHOLD,DIRTHRESHOLD,VERBOSITY,PREVIEW
     z = lambda x: prefs[x]["value"]
     AMOUNTWARN = z("amountwarn")
     FILETHRESHOLD =z("threshold_files")
     DIRTHRESHOLD =z("threshold_dirs")
     VERBOSITY = z("verbosity")
+    PREVIEW=z("preview_changes")
 
 readPrefs()
 
@@ -116,6 +117,8 @@ def runcheck(mode,items,finder,absopath,known = False,only = "all",deep = False,
     verb("commencing runcheck...")
     targets = []
     if mode == "FILE":
+        global dirsForTargets
+        dirsForTargets = []
         for i in items:
             verb(f"item: {i}")
             for x in finder.keys():
@@ -130,10 +133,26 @@ def runcheck(mode,items,finder,absopath,known = False,only = "all",deep = False,
                     if name != "nil" and Path(aix).stem != name:
                         break
                     if carryOn:
+                        if name:
+                            dirsForTargets.append(name)
+                        elif keyword:
+                            dirsForTargets.append(keyword)
+                        elif x == "exec":
+                            dirsForTargets.append("executables")
                         targets.append(i)
-                elif i.endswith(x):
+                elif name != "nil" and Path(aix).stem == name:
+                    dirsForTargets.append(name)
                     targets.append(i)
                     break
+                elif keyword != "nil" and keyword in aix:
+                    dirsForTargets.append(keyword)
+                    targets.append(i)
+                    break
+                elif i.endswith(x):
+                    dirsForTargets.append(finder.get(x))
+                    targets.append(i)
+                    break
+                
     else:
         for i in items:
             verb(f"item: {i}")
@@ -195,11 +214,14 @@ def organize(path,only,OneDir,keyword,strictName):
         targets = runcheck("FILE",files,finder,path,only=only,keyword=keyword,name=strictName) #diagnostic and prediction
         verb("targets compiled!")
         # warning user if predicted changes are a lot:
-        verb(f"checking AMOUNTWARN: {AMOUNTWARN} and FILETHRESHOLD: {FILETHRESHOLD}")
-        if len(targets) >= FILETHRESHOLD and AMOUNTWARN:
+        verb(f"checking PREVIEW: {PREVIEW}")
+        if PREVIEW:
+            print(YELLOW+"\nThe following changes will be made:\n"+RESET)
+            for i in targets:
+                print(f"{i}{SUBTLEGRAY} -> {BLUE}{dirsForTargets[targets.index(i)]}{RESET}")
             goOn = False
             while not goOn:
-                confirm = input(YELLOW+"WARNING:"+RESET+" This action will organize "+BLUE+str(len(targets))+RESET+" files. Do you wish to continue [y/n]?\n")
+                confirm=input("\nDo you wish to continue [y/n]?\n")
                 if confirm =="n":
                     do_not_execute == True
                     print(RED+"aborted."+RESET)
@@ -209,6 +231,21 @@ def organize(path,only,OneDir,keyword,strictName):
                     goOn =True
                 else:
                     print(RED+"invalid input!"+RESET)
+        verb(f"checking AMOUNTWARN: {AMOUNTWARN} and FILETHRESHOLD: {FILETHRESHOLD}")
+        if not do_not_execute:
+            if len(targets) >= FILETHRESHOLD and AMOUNTWARN:
+                goOn = False
+                while not goOn:
+                    confirm = input(YELLOW+"WARNING:"+RESET+" This action will organize "+BLUE+str(len(targets))+RESET+" files. Do you wish to continue [y/n]?\n")
+                    if confirm =="n":
+                        do_not_execute == True
+                        print(RED+"aborted."+RESET)
+                        goOn = True
+                        do_not_execute = True
+                    elif confirm =="y":
+                        goOn =True
+                    else:
+                        print(RED+"invalid input!"+RESET)
         if not do_not_execute:
             loc = "current dir" if path =="." else path
             verb(f"location: {loc}")
