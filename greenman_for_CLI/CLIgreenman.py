@@ -20,7 +20,7 @@ if len(knownlist) == 0:
     sys.exit(0)
 
 
-helpAliases = {"o": "organize","u":"unwrap","kl":"knownlist","v": "version", "ver":"version"}
+helpAliases = {"o": "organize","u":"unwrap","kl":"knownlist","v": "version", "ver":"version","pref":"preference","preferences":"preference","prefs":"preference"}
 def GmanHelp(command):
     if command in helpDict.keys():
         print(helpDict.get(command))
