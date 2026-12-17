@@ -88,7 +88,7 @@ def setPref(list,pref,value):
             elif prefs[pref]["type"] == "int":
                 newvalue=int(value)
         else:
-            pint(f"{RED}ERROR:{RESET} '{BLUE}{pref.lower()}{RESET}' is not a preference.")
+            print(f"{RED}ERROR:{RESET} '{BLUE}{pref.lower()}{RESET}' is not a preference.")
             sys.exit(0)
     else:
         list = True
@@ -160,7 +160,12 @@ def runcheck(mode,items,finder,absopath,known = False,only = "all",deep = False,
         for i in items:
             verb(f"item: {i}")
             if known or only != "all":
-                do = True if i == finder.get(u) else False
+                do=False
+                for u in finder.keys():
+                    if i == finder.get(u):
+                        do=True
+                        break
+                    #TODO???
             else:
                 do=True
             if do:
