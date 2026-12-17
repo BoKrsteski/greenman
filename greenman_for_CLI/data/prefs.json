@@ -28,5 +28,11 @@
     "type": "bool",
     "default": false,
     "description": "preview changes before organizing/unwrapping"
+  },
+  "auto_delete_dirs": {
+    "value": true,
+    "type": "bool",
+    "default": true,
+    "description": "automatically delete directories which are left empty after unwrapping."
   }
 }

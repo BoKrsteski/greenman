@@ -65,13 +65,14 @@ def readPrefs():
     if len(knownlist) == 0:
         print(RED+"ERROR:"+RESET+"'knownlist.json' is empty. please replace it!\n\nRedownload the .json from "+mklink("https://github.com/BoKrsteski/greenman/greenman_for_CLI/data/prefs.json","the repo.")+f" Then, replace it. Find it here:\n{prefs_path}")
         sys.exit(0)
-    global AMOUNTWARN,FILETHRESHOLD,DIRTHRESHOLD,VERBOSITY,PREVIEW
+    global AMOUNTWARN,FILETHRESHOLD,DIRTHRESHOLD,VERBOSITY,PREVIEW,AUTORMDIRS
     z = lambda x: prefs[x]["value"]
     AMOUNTWARN = z("amountwarn")
     FILETHRESHOLD =z("threshold_files")
     DIRTHRESHOLD =z("threshold_dirs")
     VERBOSITY = z("verbosity")
     PREVIEW=z("preview_changes")
+    AUTORMDIRS=z("auto_delete_dirs")
 
 readPrefs()
 
@@ -112,7 +113,7 @@ def resetPrefs():
         prefs[i]["value"] =  prefs[i]["default"]
     with open(prefs_path,"w") as f:
         json.dump(prefs,f,indent=2)
-    print("succesfully reset preferences to default values!")
+    print(GREEN+"succesfully reset preferences to default values!"+RESET)
 
 
 def verb(msg):
@@ -128,9 +129,9 @@ def runcheck(mode,items,finder,absopath,known = False,only = "all",deep = False,
         global dirsForTargets
         dirsForTargets = []
         for i in items:
-            print(i)
-            print(Path(i).stem)
-            print(name)
+            #print(i)
+            #print(Path(i).stem)
+            #print(name)
             verb(f"item: {i}")
             if name != "nil" and Path(i).stem == name or i == name:
                 dirsForTargets.append(name)
@@ -346,7 +347,7 @@ def unwrapunit(i,absopath,finder,keyword,name):
             for _ in os.scandir(aix):
                 empty = False
                 break
-            if empty:
+            if empty and AUTORMDIRS:
                 os.rmdir(aix)
         elif os.path.isfile(aix):
             for z in finder.keys():
@@ -522,7 +523,7 @@ def unwrap(path,only,deep,known,onlydir,keyword,name):
                             for _ in os.scandir(os.path.join(absopath,i)):
                                 empty = False
                                 break
-                            if empty:
+                            if empty and AUTORMDIRS:
                                 os.rmdir(os.path.join(absopath,i))
             print()    
 
