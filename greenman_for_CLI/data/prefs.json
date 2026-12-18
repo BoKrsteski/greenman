@@ -34,5 +34,11 @@
     "type": "bool",
     "default": true,
     "description": "automatically delete directories which are left empty after unwrapping."
+  },
+  "ignore_hidden_files": {
+    "value": true,
+    "type": "bool",
+    "default": true,
+    "description": "Ignores hidden files like '.env'. Also works for windows files that simply have the hidden attribute."
   }
 }

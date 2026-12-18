@@ -18,6 +18,12 @@ import json
 # ----------
 
 
+# checking OS 
+if os.name == "nt":
+    OS = "windows"
+else:
+    OS = "unix"
+
 # finding the knownlist:
 main_path = Path(__file__).resolve()
 knownlist_path = os.path.join(os.path.dirname(main_path)+"/data/knownlist.json")
@@ -65,7 +71,7 @@ def readPrefs():
     if len(knownlist) == 0:
         print(RED+"ERROR:"+RESET+"'knownlist.json' is empty. please replace it!\n\nRedownload the .json from "+mklink("https://github.com/BoKrsteski/greenman/greenman_for_CLI/data/prefs.json","the repo.")+f" Then, replace it. Find it here:\n{prefs_path}")
         sys.exit(0)
-    global AMOUNTWARN,FILETHRESHOLD,DIRTHRESHOLD,VERBOSITY,PREVIEW,AUTORMDIRS
+    global AMOUNTWARN,FILETHRESHOLD,DIRTHRESHOLD,VERBOSITY,PREVIEW,AUTORMDIRS,IGNOREHIDDENFILES
     z = lambda x: prefs[x]["value"]
     AMOUNTWARN = z("amountwarn")
     FILETHRESHOLD =z("threshold_files")
@@ -73,6 +79,7 @@ def readPrefs():
     VERBOSITY = z("verbosity")
     PREVIEW=z("preview_changes")
     AUTORMDIRS=z("auto_delete_dirs")
+    IGNOREHIDDENFILES=z("ignore_hidden_files")
 
 readPrefs()
 
@@ -119,6 +126,17 @@ def resetPrefs():
 def verb(msg):
     if VERBOSITY:
         print(msg)
+
+def isNotHidden(file):
+    hidden = True if file.startswith(".") else False
+    if OS == "windows":
+        try:
+            if bool(os.stat(file).st_file_attributes & stat.FILE_ATTRIBUTE_HIDDEN):
+                hidden = True
+        except AttributeError:
+            hidden = hidden
+    return not hidden
+
 
 
 #functions as both a diagnostics and target amount prediction mechanism for for organizing and unrwrapping
@@ -199,7 +217,7 @@ def organize(path,only,OneDir,keyword,strictName):
         print(RED+"FATAL:"+RESET+" target isn't a directory!")
     else:
         verb("compiling targets...")
-        files = [f for f in os.listdir(path) if os.path.isfile(os.path.join(path, f))]
+        files = [f for f in os.listdir(path) if os.path.isfile(os.path.join(path, f)) and isNotHidden(f)]
         ventKnownlist = {}
         vent = False
         do_not_execute = False
@@ -344,7 +362,7 @@ def checkunwrapunit(i,absopath,finder,keyword,name):
         return hitGold
 
 def unwrapunit(i,absopath,finder,keyword,name):
-    for x in [f for f in os.listdir(os.path.join(absopath,i))]:
+    for x in [f for f in os.listdir(os.path.join(absopath,i)) if isNotHidden(f)]:
         aix = os.path.join(absopath,i,x)
         if os.path.isdir(aix):
             unwrapunit(x,os.path.join(absopath,i),finder)
@@ -491,7 +509,7 @@ def unwrap(path,only,deep,known,onlydir,keyword,name):
                             unwrapunit(i,absopath,finder,keyword,name)
                             unwrapunit(i,absopath,finder,keyword,name)
                         else:    
-                            for x in [f for f in os.listdir(os.path.join(absopath,i)) if os.path.isfile(os.path.join(absopath,i, f))]:
+                            for x in [f for f in os.listdir(os.path.join(absopath,i)) if os.path.isfile(os.path.join(absopath,i, f)) and isNotHidden(f)]:
                                 aix = os.path.join(absopath,i,x)
                                 if only != "all":
                                     for a in finder.keys():
