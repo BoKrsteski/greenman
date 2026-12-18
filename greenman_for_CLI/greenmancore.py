@@ -18,7 +18,7 @@ import json
 # ----------
 
 
-# checking OS 
+# checking OS (why is win=nt btw???)
 if os.name == "nt":
     OS = "windows"
 else:
