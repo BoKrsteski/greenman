@@ -9,6 +9,7 @@
   <b>Introducing Greenman</b> — the ultimate directory organization tool.
 </p>
 <p align="center"><a href="https://discord.gg/htBDSKmKeC">Check out our discord!</a></p>
+<p align="center"><a href="https://youtu.be/onVKqQXtM1Y?si=xcqly-cZ1j3rcu2N">Watch the tutorial!</a></p>
 
 ---
 
@@ -27,6 +28,9 @@ You can download it from the [releases tab](https://github.com/BoKrsteski/greenm
 ---
 
 ## How to install
+
+either [watch the tutorial](https://youtu.be/onVKqQXtM1Y?si=xcqly-cZ1j3rcu2N) or read this description:
+
 
 You can directly download all files for the CLI version in the [releases tab](https://github.com/BoKrsteski/greenman/releases). Or you can only get the files you need from the folder in the source code. The readme will contain further instructions.
 
