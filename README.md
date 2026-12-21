@@ -23,7 +23,7 @@
   <img height="96" align="center" alt="Made by humand, not by gen AI badge" src="https://by-human.net/transparent-light.svg">
 </picture>
 </a>
-<p align="center">Greenman is made by <strong>Humans</strong>, and not by a generative AI.</p>
+<p>Greenman is made by <strong>Humans</strong>, and not by a generative AI.</p>
 
 ---
 
