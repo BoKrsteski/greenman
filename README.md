@@ -8,6 +8,14 @@
   Have you ever had a directory full of random, unorganized stuff? No more!<br><br>
   <b>Introducing Greenman</b>! the ultimate directory organization tool.
 </p>
+
+<p align="center"><a href="https://discord.gg/htBDSKmKeC">Check out our discord!</a></p>
+<p align="center"><a href="https://youtu.be/onVKqQXtM1Y?si=xcqly-cZ1j3rcu2N">Watch the tutorial!</a></p>
+
+---
+
+## Disclaimer
+
 <a href="https://by-human.net/">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://by-human.net/transparent-light.svg">
@@ -17,8 +25,6 @@
 </a>
 
 <p align="center">Greenman is made by <strong>Humans</strong>, and not by a generative AI.</p>
-<p align="center"><a href="https://discord.gg/htBDSKmKeC">Check out our discord!</a></p>
-<p align="center"><a href="https://youtu.be/onVKqQXtM1Y?si=xcqly-cZ1j3rcu2N">Watch the tutorial!</a></p>
 
 ---
 
