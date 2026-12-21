@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 import sys
 import json
+import stat
 # GREENMAN!
 
 
@@ -137,6 +138,30 @@ def isNotHidden(file):
             hidden = hidden
     return not hidden
 
+
+def checkunwrapunit(i,absopath,finder,keyword,name):
+    verb("diving deeper...")
+    hitGold = False
+    for x in [f for f in os.listdir(os.path.join(absopath,i))]:
+        if hitGold:
+            break
+        aix = os.path.join(absopath,i,x)
+        if os.path.isdir(aix):
+            if checkunwrapunit(x, os.path.join(absopath,i), finder, keyword, name):
+                hitGold = True
+                break
+        elif os.path.isfile(aix):
+            for z in finder.keys():
+                if aix.endswith(z) or z=="exec" and os.access(os.path.join(absopath,aix), os.X_OK):
+                    if keyword != "nil" or name != "nil":
+                        if keyword != "nil" and keyword not in aix:
+                            break
+                        if name != "nil" and Path(aix).stem != name and aix != name:
+                            break
+                    hitGold = True
+                    verb(f"hit gold in {x}!")
+                    break
+    return hitGold
 
 
 #functions as both a diagnostics and target amount prediction mechanism for for organizing and unrwrapping
@@ -339,33 +364,11 @@ def organize(path,only,OneDir,keyword,strictName):
             print(GREEN+"done!"+RESET)
 
 
-def checkunwrapunit(i,absopath,finder,keyword,name):
-    verb("diving deeper...")
-    hitGold = False
-    for x in [f for f in os.listdir(os.path.join(absopath,i))]:
-        if hitGold:
-            break
-        aix = os.path.join(absopath,i,x)
-        if os.path.isdir(aix):
-            checkunwrapunit(x,os.path.join(absopath,i),finder,keyword,name)
-        elif os.path.isfile(aix):
-            for z in finder.keys():
-                if aix.endswith(z) or z=="exec" and os.access(os.path.join(absopath,aix), os.X_OK):
-                    if keyword != "nil" or name != "nil":
-                        if keyword != "nil" and keyword not in aix:
-                            break
-                        if name != "nil" and Path(aix).stem != name and aix != name:
-                            break
-                    hitGold = True
-                    verb(f"hit gold in {x}!")
-                    break
-        return hitGold
-
 def unwrapunit(i,absopath,finder,keyword,name):
     for x in [f for f in os.listdir(os.path.join(absopath,i)) if isNotHidden(f)]:
         aix = os.path.join(absopath,i,x)
         if os.path.isdir(aix):
-            unwrapunit(x,os.path.join(absopath,i),finder)
+            unwrapunit(x,os.path.join(absopath,i),finder,keyword,name)
             empty = True
             for _ in os.scandir(aix):
                 empty = False

@@ -1,6 +1,6 @@
 {
   "amountwarn": {
-    "value": true,
+    "value": false,
     "type": "bool",
     "default": true,
     "description": "warn user when a certain amount of dirs/files for unwrapping/organizing is targeted."
