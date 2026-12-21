@@ -29,7 +29,9 @@
 
 ## Versions
 
-<h3>Greenman CLI <img src="greenman_GUI/data/icons/CLIgreenman.png" width="48" align="absmiddle" alt="CLI"></h3>   
+<h3>Greenman CLI <img src="greenman_GUI/data/icons/CLIgreenman.png" width="48" align="absmiddle" alt="CLI"></h3>  
+
+<h4>IMPORTANT: Greenman CLI requires python3 on your computer!</h4>
 
 Greenman's initial version was a CLI application that could be run anywhere by being implemented into the unix PATH. It is still up to date and just as good, if not faster due to its lightweightness than any other versions.
 
