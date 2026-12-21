@@ -17,16 +17,12 @@
 ## Disclaimer
 
 <a href="https://by-human.net/">
-  <br>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://by-human.net/transparent-light.svg">
   <source media="(prefers-color-scheme: light)" srcset="https://by-human.net/transparent-dark.svg">
   <img height="96" align="center" alt="Made by humand, not by gen AI badge" src="https://by-human.net/transparent-light.svg">
 </picture>
-  <br>
 </a>
-<br>
-<br>
 <p align="center">Greenman is made by <strong>Humans</strong>, and not by a generative AI.</p>
 
 ---
