@@ -16,7 +16,7 @@
 </picture>
 </a>
 
-<p align="center">Greenman is made by <strong></strong>Humans</strong>, and not by a generative AI.</p>
+<p align="center">Greenman is made by <strong>Humans</strong>, and not by a generative AI.</p>
 <p align="center"><a href="https://discord.gg/htBDSKmKeC">Check out our discord!</a></p>
 <p align="center"><a href="https://youtu.be/onVKqQXtM1Y?si=xcqly-cZ1j3rcu2N">Watch the tutorial!</a></p>
 
