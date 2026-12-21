@@ -26,6 +26,7 @@
   <br>
 </a>
 <br>
+<br>
 <p align="center">Greenman is made by <strong>Humans</strong>, and not by a generative AI.</p>
 
 ---
