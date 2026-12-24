@@ -66,7 +66,7 @@ The GUI version will also be available in the **releases** tab as an executable.
 
 **Arguments:**
 
-`command` — `help` only takes one argument, so just type `help` followed by the command you want help with. Type `help list` to see a list of commands.
+`help` only takes one argument, so just type `help` followed by the command you want help with. Type `help list` to see a list of commands.
 
 **Examples:**
 
